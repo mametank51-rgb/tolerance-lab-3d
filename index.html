@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101824">
+<title>TOLERANCE LAB 3D V1.0｜公差積み上げ研究所</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b111b;--panel:#111a27;--panel2:#172333;--line:#273445;--label:#b7c5d7;--muted:#93a7be;--fg:#ebf2fa;--c:#45d9f7;--mint:#51e3af;--red:#ff7485;--orange:#ffae65;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;--pad:21px;--r:7px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;display:flex;flex-direction:column;height:100dvh;min-height:550px}
+*{scrollbar-color:#344559 transparent;scrollbar-width:thin}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%;border-radius:var(--r);outline:none}
+button,select,summary{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:1px solid transparent;font-weight:500;font-size:14px;line-height:1.35;padding:8px 11px;min-height:36px;transition:background .15s,border-color .15s,color .15s;color:var(--label);white-space:nowrap;touch-action:manipulation}
+button:hover,summary:hover{background:#213146;color:white}
+button:active{background:#304660}button[disabled]{opacity:.38;cursor:default;pointer-events:none}
+button.primary{background:var(--c);color:#042535;font-weight:700;min-height:42px;border-color:#60e1fa;font-size:15px}
+button.primary:hover{background:#88eafc}
+button.btn{border-color:#324257;background:#1a2637;color:#dae4f1}
+button.btn:hover,button.icon:hover{border-color:#48617f;background:#213248}
+button.on,.seg button.on,button.btn.on{background:#113747;color:var(--c);border-color:#226279}
+button.icon{padding:6px;min-width:33px;min-height:33px}
+button.text{color:var(--c);padding:4px 6px;min-height:30px;font-size:13px}
+button.danger{color:var(--red)}
+button:focus-visible,summary:focus-visible,input:focus,select:focus{outline:2px solid var(--c);outline-offset:1px}
+svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+h1,h2,h3,h4,p{margin:0}
+h2{font-size:17px;font-weight:650;letter-spacing:.025em;display:flex;gap:9px;align-items:center}
+h3{font-size:15px;display:flex;align-items:center;gap:7px;font-weight:600}h4{font-size:14px}
+h2 .ic,h3 .ic{color:var(--c)}
+b,strong{font-weight:650}
+sub{line-height:0}
+header,footer,.row,.spread,#actions,nav,.brand,.seg,.toolbar,#viewbar,#quick,.dialogtop,.part,.part button:first-child,.pill,#mission{display:flex;align-items:center}
+header{background:#101825;min-height:72px;border-bottom:1px solid var(--line);padding:0 22px;gap:20px;justify-content:space-between}
+.brand{gap:12px;flex:none}
+.brand h1{font-family:Arial,sans-serif;letter-spacing:.035em;font-size:19px;line-height:1.28;font-weight:800}
+.brand h1 b{color:var(--c);font-weight:800}
+.brand span{font-size:12px;color:#abbaCE;letter-spacing:.08em;display:block;margin-top:2px}
+.brand i{font:12px var(--mono);color:#97adc5;margin-left:6px;letter-spacing:.02em}
+nav{align-self:stretch;gap:clamp(3px,1vw,20px);justify-content:center}
+nav button{height:100%;border-radius:0;position:relative;font-size:15px;gap:9px;padding:0 clamp(8px,1vw,18px);font-weight:550}
+nav button.active{color:var(--c);background:linear-gradient(0deg,#0ca6df13,transparent 85%)}
+nav button.active:after{content:"";position:absolute;bottom:-1px;left:6%;right:6%;height:3px;background:var(--c);border-radius:3px 3px 0 0}
+#actions{gap:5px}#actions button{padding:8px}
+main{flex:1;display:grid;grid-template-columns:clamp(278px,22.4vw,350px) minmax(0,1fr) clamp(288px,23.2vw,365px);min-height:0;min-width:0}
+main.more{grid-template-columns:clamp(278px,22.4vw,350px) minmax(0,1fr)}
+aside,#detail,#workspace{min-width:0;min-height:0}
+aside,#detail{background:var(--panel);overflow:auto;overscroll-behavior:contain}
+#editor{border-right:1px solid var(--line)}#live{border-left:1px solid var(--line)}
+.row,.toolbar,.spread{gap:8px}.wrap{flex-wrap:wrap}.spread{justify-content:space-between}.stretch{flex:1}.full{width:100%}.mb{margin-bottom:12px}.mt{margin-top:12px}.mt2{margin-top:21px}.stack{display:grid;gap:12px}
+.mono,.num,.tag,.kv b,.metrics strong,.measure strong{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mono{letter-spacing:0}
+.small,small,.note,.tag{font-size:13px;line-height:1.55;color:var(--muted)}
+.note{font-size:14px;line-height:1.7}
+.cyan{color:var(--c)!important}.green{color:var(--mint)!important}.bad{color:var(--red)!important}.orange{color:var(--orange)!important}.muted{color:var(--muted)}.dim{color:var(--label)}
+.block{padding:18px var(--pad);border-bottom:1px solid var(--line)}
+.block:last-child{border-bottom:0}.block>h3,.block>.spread:first-child{margin-bottom:13px}
+label,.label{display:block;color:var(--label);font-size:14px;min-width:0}
+label>span:first-child{display:block;margin-bottom:5px}
+select,input:not([type=range]){background-color:#0c1421;border:1px solid #314057;color:var(--fg);height:38px;padding:0 10px;width:100%;font-size:14px}
+select{appearance:none;padding-right:29px;background-image:linear-gradient(45deg,transparent 50%,#9eadc0 50%),linear-gradient(135deg,#9eadc0 50%,transparent 50%);background-position:calc(100% - 16px) 51%,calc(100% - 11px) 51%;background-size:5px 5px;background-repeat:no-repeat;text-overflow:ellipsis}
+input[data-num]{font:15px var(--mono);text-align:right}
+input.invalid{border-color:var(--red)!important}
+input[type=range]{appearance:none;cursor:pointer;margin:10px 0 4px;width:100%;height:5px;background:linear-gradient(to right,var(--c) var(--level),#34455b var(--level));accent-color:var(--c)}
+input[type=range]::-webkit-slider-thumb{appearance:none;border-radius:50%;width:14px;height:14px;background:#67e7ff;box-shadow:0 0 0 4px #22d8ff18}
+input[type=range]:disabled{opacity:.35}
+.field{position:relative;display:block}
+.field em{font:13px var(--mono);position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.field input[data-num]{padding-right:36px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#model{font-weight:550;font-size:14px;background-color:#192537;height:42px}
+.part{gap:4px;margin:3px -7px;border:1px solid transparent;border-radius:7px;padding:0 4px}
+.part:hover{background:#172536}
+.part.selected{background:#0e3545;border-color:#19728a;color:var(--c)}
+.part button:first-child{flex:1;gap:10px;justify-content:flex-start;padding:7px 6px;color:inherit;text-align:left;min-height:37px;overflow:hidden}
+.part button:hover{background:transparent}.part button:last-child{color:var(--muted)}.part .mono{margin-left:auto}
+.part button:first-child span:first-of-type{overflow:hidden;text-overflow:ellipsis}
+.part .ic{color:var(--muted);width:17px}.part.selected .ic{color:var(--c)}
+.part.off{opacity:.6}.part .ic.off{color:var(--orange)}
+#editor details,#live details{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:9px;color:var(--fg);font-size:14px;font-weight:550;padding:15px var(--pad);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);width:7px;height:7px;transform:rotate(45deg);margin:0 3px 4px auto;flex:none}
+details[open]>summary:after{transform:rotate(225deg);margin-bottom:-4px}
+details summary .ic{color:var(--muted);width:17px}
+.detailsbody{padding:0 var(--pad) 19px}
+#workspace{display:flex;flex-direction:column;background:#0b1320;position:relative}
+#viewbar{justify-content:space-between;padding:13px 18px 0;gap:8px;z-index:1}
+#viewbar .toolbar{gap:3px}#viewbar .icon{color:#a8bbd2}
+#viewbar .icon.on{color:var(--c)}
+#viewbar select{width:119px;border-color:transparent;background-color:transparent}
+.seg{border:1px solid #2d3e53;border-radius:7px;background:#101b2b;padding:3px;gap:2px}
+.seg button{min-height:27px;padding:4px 11px;font:600 13px var(--mono);border-radius:4px}
+.seg button.on{background:#183f52;border-color:#24536a}
+#viewport{min-height:0;flex:1;position:relative;isolation:isolate;overflow:hidden}
+#grid{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#27406660,transparent 72%),radial-gradient(circle,#587b9d4d .8px,transparent 1px) 50% 50% / 20px 20px;mask-image:linear-gradient(0deg,transparent,#000 14%,#000 90%,transparent)}
+#scene,#flat{width:100%;height:100%;position:absolute;inset:0}
+#scene{touch-action:none;cursor:grab}#scene:active{cursor:grabbing}
+#flat{display:grid;place-items:center}
+#overlay{pointer-events:none;position:absolute;top:12px;left:14px;right:14px;text-align:center;font-size:13px}
+#overlay span{display:inline-block;background:#281e17e8;border:1px solid #a8784d;color:#ffc18b;padding:4px 8px;border-radius:5px}
+#zoomtools{display:grid;position:absolute;right:18px;bottom:12px;gap:3px;padding:3px;border:1px solid var(--line);border-radius:8px;background:#101a28dc}
+#zoomtools .icon{min-height:28px;min-width:28px;padding:4px}
+#quick{justify-content:center;gap:6px;padding:9px 12px 18px;order:3}
+#quick button{background:#172334;border-color:#304055;padding:8px 13px}
+#quick button:hover,#quick button.on{color:var(--c);border-color:#237d96}
+#quick button.play{color:var(--c)}
+#lower{order:4;padding:17px 23px 22px;border-top:1px solid var(--line);background:#101927}
+#lower .presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+.presets button{background:#192537;border:1px solid #314157;min-height:43px;padding:7px}
+.presets button.active{color:var(--c);border-color:#2a8198;background:#103345}
+.presets button:hover{border-color:var(--c)}
+.formula{display:flex;gap:7px;justify-content:center;align-items:center;background:#0b1421;color:#b4c6db;border:1px solid #233247;margin-top:15px;padding:10px;border-radius:6px;font:14px var(--mono)}
+.formula b{color:var(--fg)}
+.pill{display:inline-flex;flex:none;gap:5px;font-weight:600;background:#103930;color:var(--mint);border:1px solid #1e5244;border-radius:20px;font-size:13px;padding:3px 10px}
+.pill.fail{color:var(--red);border-color:#663745;background:#3e2532}
+.pill .ic{width:15px;height:15px}
+.measure{padding:19px 0 17px;min-width:0}
+.measure strong{font-size:clamp(36px,3.25vw,54px);line-height:1.15;letter-spacing:-.045em}
+.measure .unit{font:18px var(--mono);margin-left:10px;color:var(--label)}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:5px 0;color:var(--label);font-size:14px}
+.kv b{font-weight:500;color:var(--fg);text-align:right;overflow-wrap:anywhere}
+.kv span:last-child{color:var(--fg)}
+.scale{position:relative;margin:26px 3px 0;height:8px;border-radius:3px}
+.scale i{height:16px;width:2px;position:absolute;top:-4px;background:#eff8ff;box-shadow:0 0 4px #000}
+.scale i:before{content:"";border:5px solid transparent;border-top:6px solid white;position:absolute;top:-8px;left:-4px}
+.scale em{width:2px;position:absolute;top:-3px;height:14px;background:#111926}
+.scaleLabels{display:flex;justify-content:space-between;font:13px var(--mono);margin-top:9px}
+.bars{display:grid;gap:11px}
+.bar{display:grid;grid-template-columns:minmax(54px,26%) 1fr 54px;align-items:center;gap:9px;font-size:13px;color:var(--label)}
+.bar span:first-child{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.bar .num{text-align:right}
+.track{height:7px;background:#2a384a;border-radius:3px;overflow:hidden}
+.track i{display:block;background:#6186ac;height:100%;border-radius:3px}
+.bar.selected .track i{background:var(--c)}.bar.selected{color:var(--c)}
+footer{height:35px;min-height:35px;border-top:1px solid var(--line);padding:0 21px;gap:18px;background:#0e1622;color:var(--muted);font-size:12px}
+footer span{display:flex;align-items:center;gap:7px}footer button{font-size:12px;padding:0;min-height:28px}footer .ic,footer svg.ic{width:15px;height:15px}#footInfo{margin-left:auto}
+#toast{position:fixed;bottom:46px;left:50%;transform:translateX(-50%);border-radius:8px;background:#233449;color:white;padding:12px 20px;box-shadow:0 7px 32px #0008;z-index:10;font-size:14px;border:1px solid #44556d;max-width:92vw;min-width:min(300px,92vw);text-align:center}
+#error,#mission{padding:9px 20px;background:#163544;color:#b8f2ff;font-size:14px;gap:12px;justify-content:center;flex-wrap:wrap}
+#error{background:#492332;color:#ffdce2;text-align:center}
+body.invalid #workspace,body.invalid #live,body.invalid #detail{opacity:.48}
+body.invalid [data-exec]{opacity:.4;pointer-events:none}
+
+#quick select{width:92px;height:37px;background-color:#172334}
+#quick button{min-height:37px}
+#selectedName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%}
+.part button:first-child span:nth-of-type(2){text-overflow:ellipsis;overflow:hidden}
+#editor .block:nth-child(3){padding-top:15px;padding-bottom:13px}
+#editor .block:nth-child(3) .spread{margin-bottom:6px}
+#editor .block:nth-child(2){padding-top:13px}
+#editor .block:nth-child(2) .spread{margin-bottom:9px}
+#live .block:first-child{padding-top:20px}
+#live .measure{padding-top:8px}
+#live .measure>div:last-child{font-size:14px}
+#live .block .kv{padding:4px 0}#distFlag:empty{display:none}
+#live .block:nth-child(2) .spread,#live .block:nth-child(3) .spread{margin-bottom:9px}
+#live .block:nth-child(2),#live .block:nth-child(3){padding-top:13px}
+#detail{padding:26px clamp(16px,2.6vw,46px) 55px;background:#0b1320}
+#detail>.card,#detail>.split,.intro{max-width:1300px;margin:0 auto 18px}
+.card{border:1px solid #2a394c;border-radius:11px;padding:20px;background:var(--panel)}
+.card h3{font-size:16px}.intro h2{font-size:23px;margin-bottom:5px}.intro h2 svg{height:24px;width:24px}
+.intro .seg button{font:inherit;font-size:14px;padding:7px 13px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
+.metrics div{min-width:0;background:#0c1522;border-radius:6px;padding:14px}
+.metrics span{display:block;font-size:13px;color:var(--label)}
+.metrics strong{display:block;font-size:clamp(17px,1.7vw,25px);line-height:1.4;margin-top:5px;font-weight:500;overflow-wrap:anywhere}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.split>*{min-width:0}
+#detail .card>.scale{margin-top:36px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chain>*{flex:1;display:grid;justify-items:center;padding:10px;gap:4px;min-width:80px}
+.chain span{font-size:14px}.chain b{font:16px var(--mono)}
+.tablebox{width:100%;overflow:auto;scrollbar-width:thin}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+td,th{padding:11px 10px;border-bottom:1px solid #2d3a4b;text-align:right}
+th{color:var(--label);background:#1b283a;font-weight:550}
+td{font-family:var(--mono)}
+td:first-child,th:first-child{text-align:left;font-family:inherit}
+.runline{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:15px}
+.runline button{min-height:38px}
+progress{width:100%;accent-color:var(--c)}
+.ratio{margin:22px 0 8px;height:10px;border-radius:4px;background:#ff7485;overflow:hidden}
+.ratio>div{height:100%;background:#51e3af}
+.plot{overflow:auto}
+.plot svg{display:block;width:100%;font-family:var(--mono);min-width:485px}
+.plot.mini svg{min-width:240px}
+hr{margin:10px 0;height:1px;border:0;background:var(--line)}
+dialog{width:min(780px,94vw);max-width:94vw;max-height:88dvh;border:1px solid #3b4d65;box-shadow:0 22px 94px #0009;border-radius:14px;background:#111b29;color:var(--fg);padding:0}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(3,8,16,.77);backdrop-filter:blur(4px)}
+.dialogtop{padding:14px 21px;justify-content:space-between;border-bottom:1px solid var(--line)}
+#dialogBody{min-height:0;overflow:auto;padding:23px;overscroll-behavior:contain}
+#dialogBody p{line-height:1.75}#dialogBody .detailsbody{font-size:15px;color:#c6d3e2;line-height:1.85}
+.outlined{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.outlined summary{font-size:15px;min-height:46px}
+#dialogBody details+details{margin-top:8px}
+#dialogBody .help{line-height:1.84;color:var(--label);font-size:15px;padding-left:20px}
+#dialogBody li+li{margin-top:10px}
+#dialogBody .small{overflow-wrap:anywhere}
+.lesson{display:block;margin:12px auto 18px;width:100%;max-width:420px;background:#0a1421;border-radius:8px}
+.saved{border-bottom:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
+.saved>div:first-child{min-width:0}
+#mission{padding:4px 12px}
+@media(min-width:1500px) and (min-height:920px){:root{--pad:25px}
+ .part button:first-child{min-height:43px}.block{padding-block:22px}
+ #live .block{padding-block:22px}.bars{gap:15px}#lower{padding:23px 29px}
+ #viewbar{padding:18px 24px 0}#quick{padding-bottom:24px}
+}
+@media(max-height:850px) and (min-width:821px){
+ header{min-height:61px}footer{height:31px;min-height:31px}
+ .block,#live .block,#editor .block:nth-child(2),#live .block:first-child,#editor .block:nth-child(3),#live .block:nth-child(2),#live .block:nth-child(3){padding-block:12px}
+ .block>h3,.block>.spread:first-child,#live .block:nth-child(2) .spread,#live .block:nth-child(3) .spread{margin-bottom:7px}
+ .part button:first-child{min-height:32px;padding-block:4px}.part{margin-block:1px}
+ #editor .stack{gap:9px}#live .measure{padding:6px 0 10px}
+ #live .bars{gap:8px}#live .mt{margin-top:9px}#live .scale{margin-top:20px}
+ #lower{padding:12px 18px 14px}.formula{margin-top:11px;padding:7px}.presets button{min-height:38px}
+ #quick{padding-bottom:13px}#viewbar{padding-top:9px}
+}
+@media(max-width:1230px){
+ :root{--pad:16px}
+ main{grid-template-columns:262px minmax(0,1fr) 270px}main.more{grid-template-columns:262px minmax(0,1fr)}
+ header{gap:10px;padding-inline:16px}#actions button span{display:none}
+ nav{gap:6px}nav button{padding-inline:9px;font-size:14px;gap:6px}
+ .brand h1{font-size:17px}
+ #quick button{padding:7px 9px;gap:5px}
+ #lower{padding-inline:16px}.presets button{font-size:13px;gap:5px;padding-inline:4px}
+ .field input[data-num]{font-size:14px}
+ #live .kv{font-size:13px}
+ .brand{gap:9px}
+ #live .measure strong{font-size:37px}
+ #lower .presets{gap:6px}
+}
+@media(max-width:1060px){
+ main{grid-template-columns:238px minmax(0,1fr) 237px}
+ :root{--pad:13px}
+ header{padding:0 13px}nav{gap:3px}nav button{padding-inline:6px}
+ .brand h1{font-size:16px}.brand svg{width:29px}
+ #actions{gap:0}#actions button{padding:6px}
+ #quick button{padding:8px 6px;font-size:13px}
+ #lower .presets button svg,#quick button:not(.play) svg{display:none}
+ #lower .formula{gap:5px;font-size:13px;flex-wrap:wrap}
+ #viewbar{padding-inline:11px}#viewbar .icon{min-width:29px;padding:4px}
+ #viewbar select{width:106px;font-size:13px}
+ #quick select{width:82px;font-size:13px;padding-left:7px}
+ .block .kv{font-size:13px}#model{font-size:13px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .split{grid-template-columns:1fr}
+ #detail{padding:16px}
+}
+@media(max-width:930px) and (min-width:821px){
+ nav .ic{display:none}
+ main{grid-template-columns:224px minmax(0,1fr) 224px}
+ #quick{gap:3px}.seg button{padding-inline:6px}#viewbar .row{gap:0}#viewbar .toolbar{gap:0}
+ #quick button svg{display:none}
+ #lower .presets{grid-template-columns:1fr 1fr}
+ #lower .spread{align-items:flex-start;flex-direction:column;gap:3px}
+ #lower .formula>span:nth-child(3){display:none}
+ .part button:first-child{font-size:13px}
+}
+@media(max-width:820px){
+ :root{--pad:18px}
+ html{scroll-padding-top:52px}
+ body{display:block;height:auto;min-height:100dvh}
+ header{position:relative;flex-wrap:wrap;gap:0;min-height:0;padding:0}
+ .brand{height:62px;margin-left:16px}.brand h1{font-size:17px}.brand svg{width:31px}
+ #actions{margin-right:11px;gap:3px}
+ #actions button{width:37px;height:40px}
+ nav{order:3;width:100%;border-top:1px solid var(--line);gap:0;height:52px;padding:0 4px;background:#101925}
+ nav button{flex:1;flex-direction:column;font-size:12px;gap:3px;padding:3px 1px 5px}
+ nav button .ic{width:17px;height:17px}
+ main,main.more{display:flex;flex-direction:column;min-height:0}
+ #workspace,#detail{order:0}
+ #editor{order:1}#live{order:2}#live,#editor{border:none;border-top:1px solid var(--line);overflow:visible}
+ #detail{padding:15px 13px 25px;overflow:visible}#detail .card{padding:16px}
+ #detail .split{gap:13px}#detail>.card,#detail>.split,.intro{margin-bottom:13px}
+ #workspace{height:auto;min-height:0}
+ #viewport{flex:auto;height:clamp(255px,70vw,460px);max-height:54dvh;min-height:225px}
+ #viewbar{padding:9px 11px 0}#viewbar .toolbar{gap:2px}
+ #quick{padding:5px 10px 12px;gap:5px}#quick button{flex:1;font-size:14px;min-height:38px}
+ #quick select{width:86px}
+ #quick button.play svg{width:15px}
+ #zoomtools{right:9px;bottom:8px;border:0;background:#101a2880}
+ #zoomtools .icon{min-width:26px;min-height:26px}
+ #overlay{top:0;font-size:11px}
+ #lower{padding:11px 14px 13px}
+ #lower .presets{margin-top:8px}#lower .presets button{min-height:38px;font-size:13px}
+ #lower .formula{padding:9px 3px;font-size:13px;margin-top:10px}
+ #lower h3{font-size:14px}#lower .small{font-size:12px}
+ .part button:first-child{min-height:39px}
+ #editor .block:nth-child(2){padding-block:15px}
+ #editor .block:nth-child(2) .spread{margin-bottom:8px}
+ #editor .block:nth-child(3) .part button{font-size:15px}
+ #editor .field input[data-num],#editor input[data-num],select,#model{font-size:16px}
+ #editor input:not([type=range]),select{height:42px}
+ summary{min-height:49px}
+ #live .kv,.block .kv{font-size:14px}
+ input[type=range]{margin:20px 0 13px}input[type=range]::-webkit-slider-thumb{width:21px;height:21px}
+ footer{height:auto;flex-wrap:wrap;gap:9px;padding:11px 16px}#footLabel{flex-basis:100%;align-items:flex-start}
+ #footInfo{margin-left:0;margin-right:auto}
+ #error{position:sticky;top:0;z-index:5}#mission{gap:2px;padding:5px 10px}#mission span{width:100%;text-align:center}
+ .runline{grid-template-columns:1fr 1fr}.runline button{grid-column:1/-1}
+ .intro h2{font-size:20px}
+ .seg button{padding-inline:10px}
+ .measure strong{font-size:40px}
+ .metrics div{padding:12px}
+ .tablebox{font-size:13px}
+ #dialogBody{padding:16px}.dialogtop{padding:11px 15px}
+ .dialogtop h2{font-size:16px}
+ dialog{padding:0}
+ .note{font-size:14px}
+ .saved{align-items:stretch;flex-direction:column}
+ #viewbar select{height:36px}
+}
+@media(max-width:450px){
+ #quick button.play{flex:1.45}
+ .formula .pill{font-size:11px;padding:3px 6px}
+ .formula>.pill svg{display:none}
+ #quick button{padding:8px 5px;font-size:13px}
+ #quick select{width:78px;height:38px;padding-right:20px}
+ #quick button.play svg{display:none}
+ #viewbar .row{gap:2px}
+ #lower .formula{font-size:12px}
+ .brand h1{font-size:15px}
+ .brand span{font-size:11px}
+ #actions button{width:32px}
+ .intro .seg button{font-size:13px}
+ .metrics{gap:8px}
+ #model{font-size:15px}
+}
+@media(max-width:360px){
+ #viewbar .toolbar{gap:0}#viewbar .icon{min-width:25px}
+ #actions{gap:0;margin-right:5px}.brand{margin-left:10px}
+ #lower .formula>span:nth-child(3){display:none}
+ .seg button{padding-inline:7px}
+ #quick{gap:3px}#quick button{padding:6px 4px}#quick button.play{flex:1.5}
+ #lower .presets button{font-size:12px}
+ #viewbar select{width:97px;padding-left:6px}
+ .metrics strong{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.mobileResult{display:none}
+@media(max-width:820px){
+.mobileResult{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:6px var(--pad);background:#172638;z-index:4;border-bottom:1px solid #354a62;gap:4px;font-size:14px}
+.mobileResult .pill{padding-inline:7px}
+.mobileResult .text{padding:4px}
+body.invalid .mobileResult{position:static}
+body.invalid #error{top:0}
+#editor .block:nth-child(3) .spread{margin-bottom:8px}
+#editor .block:nth-child(3) .part button{font-size:15px}
+}
+@media(max-width:365px){.mobileResult .icon,.mobileResult .ic{display:none}.mobileResult{font-size:13px;padding-inline:9px}}
+@media(max-width:365px){.brand svg{width:23px}.brand h1{font-size:13px}.brand{margin-left:8px;gap:6px}.brand span{letter-spacing:.02em}#actions button{width:29px}}
+
+</style>
+</head>
+<body>
+<header><div class="brand"><svg width="36" height="38" viewBox="0 0 36 38" fill="none" aria-hidden="true"><path d="M18 2 34 10.7 18 19.4 2 10.7Z" fill="#62e8ff"/><path d="M2 14.8 18 23.5 34 14.8V20L18 28.7 2 20Z" fill="#18bdda"/><path d="M2 23.7 18 32.4 34 23.7V29L18 37.5 2 29Z" fill="#358bb9"/><path d="M18 2v17.4L2 10.7Z" fill="#24d0f5"/></svg><div><h1>TOLERANCE LAB <b>3D</b></h1><span>公差積み上げ研究所 <i>V1.0</i></span></div></div>
+<nav id="nav"></nav><div id="actions"></div></header>
+<div id="error" hidden role="alert"></div><div id="mission" hidden></div>
+<main id="layout">
+<aside id="editor"></aside>
+<section id="workspace">
+ <div id="viewbar"></div>
+ <div id="viewport">
+  <div id="grid"></div><canvas id="scene" aria-label="3D組立モデル。ドラッグで回転、ホイールまたはピンチで拡大縮小"></canvas><div id="flat" hidden></div>
+  <div id="overlay"></div><div id="zoomtools"></div>
+ </div>
+ <div id="lower"></div>
+ <div id="quick"></div>
+</section>
+<aside id="live"></aside>
+<section id="detail" hidden></section>
+</main>
+<footer><span id="footLabel"></span><span id="footInfo"></span><button data-act="diagnosis" id="diag"></button></footer>
+<dialog id="modal"><div class="dialogtop"><h2 id="dialogTitle"></h2><button data-act="close" class="icon" aria-label="閉じる" id="close"></button></div><div id="dialogBody"></div></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+// Model definitions and input contracts. Linear chains in millimetres.
+const VERSION='1.0', ENGINE='1.0.0', NS=[100,1000,10000,100000], EPS=1e-10;
+const models=[
+ {name:'直列部品の積み上げ',eq:'H − (A + B + C + D)',rows:[['H','ケース内寸',100,0,1],['A','部品 A',25,.1,-1],['B','部品 B',25,.1,-1],['C','部品 C',25,.1,-1],['D','部品 D',24.8,.1,-1]]},
+ {name:'シャフト・スペーサ組立',eq:'H − (A + B + C)',rows:[['H','ハウジング内寸',40,.05,1],['A','カラー A',10,.03,-1],['B','スペーサ B',10,.03,-1],['C','軸部品 C',19.95,.04,-1]]},
+ {name:'面位置と段差',eq:'A + B − C',rows:[['A','高さ A',20,.05,1],['B','高さ B',15,.05,1],['C','比較面 C',35,.08,-1]]}
+];
+const distNames={uniform:'一様分布',normal:'正規分布',trunc:'切断正規分布',fixed:'固定寸法'};
+const sum=a=>a.reduce((s,x)=>s+x,0), clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), clone=o=>JSON.parse(JSON.stringify(o));
+const L=p=>p.n+p.lo, U=p=>p.n+p.hi, W=p=>p.hi-p.lo;
+const near=(a,b)=>Math.abs(a-b)<=EPS, zero=x=>Math.abs(x)<=EPS?0:x;
+function model(m=0){
+ return {m,lsl:m===2?-.1:0,usl:m===2?.1:null,count:10000,seed:2026,
+ parts:models[m].rows.map(([id,name,n,h,a])=>({id,name,n,lo:-h,hi:h,v:n,a,t:h?'uniform':'fixed',mu:n,sd:h/3,cw:2*h||.2,ci:1,k:1}))};
+}
+function validate(c){
+ const num=(x,cap=10000)=>Number.isFinite(x)&&Math.abs(x)<=cap;
+ if(!c||!Number.isInteger(c.m)||!models[c.m]||!Array.isArray(c.parts)||c.parts.length!==models[c.m].rows.length)return 'モデルまたは部品数が不正です。';
+ if(!NS.includes(c.count))return '試行回数は 100・1,000・10,000・100,000 台から選んでください。';
+ if(!(Number.isInteger(c.seed)&&c.seed>=0&&c.seed<=4294967295))return '乱数シードには 0 ～ 4294967295 の整数を指定してください。';
+ if(!num(c.lsl)||(c.usl!==null&&!num(c.usl))||(c.m===2&&c.usl===null))return '機能要求の限界値に ±10,000 mm 以内の数値を入力してください。';
+ if(c.m!==2&&c.lsl<0)return '必要最小すきまは 0 mm 以上にしてください。';
+ if(c.usl!==null&&c.lsl>c.usl)return '機能要求の下限が上限を超えています。';
+ for(const [i,p] of c.parts.entries()){
+  const row=models[c.m].rows[i], tag=row[0]+'　';
+  if(!p||p.id!==row[0]||p.a!==row[4])return tag+'寸法の順序または符号が不正です。';
+  if(typeof p.name!=='string'||!p.name.trim()||p.name.length>32||/[\x00-\x1f]/.test(p.name))return tag+'部品名は 1 ～ 32 文字で入力してください。';
+  if(!Object.keys(distNames).includes(p.t))return tag+'分布の指定を確認してください。';
+  for(const [f,n] of Object.entries({n:'基準寸法',lo:'下限偏差',hi:'上限偏差',v:'実測寸法',mu:'分布中心',sd:'標準偏差',cw:'基準公差幅',ci:'基準指数',k:'感度'}))
+   if(!num(p[f]))return tag+n+'に ±10,000 以内の数値を入力してください。';
+  if(p.n<=0||L(p)<=0||p.v<=0)return tag+'基準寸法・下限寸法・実測寸法は正の値が必要です。';
+  if(p.lo>p.hi)return tag+'下限偏差が上限偏差を超えています。';
+  if(W(p)>0&&W(p)<1e-8)return tag+'公差幅は 0 または 0.00000001 mm 以上にしてください。';
+  if(p.sd<0||p.mu<=0)return tag+'標準偏差は 0 以上、分布中心は正の値が必要です。';
+  if(['normal','trunc'].includes(p.t)&&p.sd<1e-8)return tag+'正規分布の標準偏差は 0.00000001 mm 以上で指定してください。';
+  if(p.t==='trunc'&&(!W(p)||Math.max(0,L(p)-p.mu,p.mu-U(p))>10*p.sd))return tag+'切断区間に幅が必要です。分布中心は範囲から 10σ 以内にしてください。';
+  if(p.t==='normal'&&p.mu<=7*p.sd)return tag+'負の寸法を避けるため正規分布は中心を 7σ より大きくするか、切断正規分布を選んでください。';
+  if(p.cw<=0||p.ci<=0||p.k<0||p.k>5)return tag+'基準幅と基準指数は正、感度は 0 ～ 5 で設定してください。';
+ }
+ return '';
+}
+// Standard normal density integrated on a compact scale. Store cumulative mass
+// and local quadratic density for a reproducible, monotone inverse transform.
+function gaussian(mu,sd,low=-Infinity,high=Infinity){
+ const a=(low-mu)/sd,b=(high-mu)/sd,mode=clamp(0,a,b), radius=Math.sqrt(100+mode*mode);
+ const left=Math.max(a,-radius), right=Math.min(b,radius), count=2048, dx=(right-left)/count;
+ const c=new Float64Array(count+1), d=new Float64Array(2*count+1);
+ let m1=0,m2=0;
+ for(let i=0;i<=2*count;i++){
+  const z=left+i*dx/2, w=Math.exp(-.5*(z-mode)*(z+mode));d[i]=w;
+  const r=z-mode, weight=(i===0||i===2*count?1:i%2?4:2)*w;
+  m1+=r*weight;m2+=r*r*weight;
+  if(i&&i%2===0)c[i/2]=c[i/2-1]+d[i-2]+4*d[i-1]+w;
+ }
+ const mass=c[count], mean=m1/mass;
+ function sample(u){
+  const x=u*mass;let i=0,j=count;
+  while(j-i>1){let k=(i+j)>>1;if(c[k]<=x)i=k;else j=k}
+  const f=d[2*i],g=d[2*i+1],h=d[2*i+2],r=(x-c[i])/6;
+  const A=2*(f+h-2*g),B=h-f-A;
+  let t=(x-c[i])/(c[i+1]-c[i]);
+  for(let k=0;k<3;k++) t=clamp(t-(t*(f+t*(B/2+t*A/3))-r)/(f+t*(B+t*A)),0,1);
+  return clamp(mu+sd*(left+(i+t)*dx),low,high);
+ }
+ return {mean:mu+sd*(mode+mean),sigma:sd*Math.sqrt(Math.max(0,m2/mass-mean*mean)),sample};
+}
+const stdNormal=gaussian(0,1),truncCache=new Map();
+function distribution(p){
+ if(p.t==='fixed')return {mean:p.mu,sigma:0,sample:()=>p.mu};
+ if(p.t==='uniform')return {mean:(U(p)+L(p))/2,sigma:W(p)/Math.sqrt(12),sample:r=>L(p)+W(p)*r};
+ if(p.t==='normal')return {mean:p.mu,sigma:p.sd,sample:r=>p.mu+p.sd*stdNormal.sample(r)};
+ const key=[p.mu,p.sd,L(p),U(p)].join('/');
+ if(!truncCache.has(key)){if(truncCache.size>40)truncCache.clear();truncCache.set(key,gaussian(p.mu,p.sd,L(p),U(p)))}
+ return truncCache.get(key);
+}
+function normalCDF(x){
+ if(x>=10)return 1;if(x<=-10)return 0;
+ const z=Math.abs(x),dx=(10-z)/512;let s=0;
+ for(let i=0;i<=512;i++){let v=z+dx*i;s+=(i===0||i===512?1:i%2?4:2)*Math.exp(-v*v/2)}
+ const q=s*dx/(3*Math.sqrt(2*Math.PI));return x<0?q:1-q;
+}
+function classify(c,x){
+ if(c.m!==2&&x< -EPS)return 1;
+ if(x<c.lsl-EPS)return 2;
+ if(c.usl!==null&&x>c.usl+EPS)return 3;
+ return 0;
+}
+function reasons(c){return c.m===2?['規格内','','下限未満','上限超過']:['合格','干渉','すきま不足','すきま過大']}
+function geometry(c,x){return c.m===2?(x>EPS?'A＋B 側が高い':x< -EPS?'C 側が高い':'面一'):(x< -EPS?'干渉':x>EPS?'すきまあり':'接触境界')}
+function preset(c,kind){
+ return c.parts.map(p=>({nom:p.n,min:L(p),max:U(p),worst:p.a>0?L(p):U(p),best:p.a>0?U(p):L(p)})[kind]);
+}
+function cost(p){return p.t==='fixed'||!W(p)?null:p.ci*Math.pow(p.cw/W(p),p.k)}
+const outside=(p,x)=>x<L(p)-EPS||x>U(p)+EPS;
+// Exact CDF for a sum of up to five uniform intervals (inclusion-exclusion).
+function uniformRisk(c,ds){
+ let base=0;const widths=[];
+ for(let [i,p] of c.parts.entries()){
+  if(ds[i].sigma===0)base+=p.a*ds[i].mean;
+  else if(p.t==='uniform'){base+=p.a>0?L(p):-U(p);widths.push(W(p))}
+  else return null;
+ }
+ if(!widths.length)return classify(c,base)?1:0;
+ const n=widths.length,t=sum(widths),divisor=widths.reduce((v,w,i)=>v*w*(i+1),1);
+ if(t**n/divisor>1e7)return null;
+ function tail(x){
+  if(x<=0)return 0;if(x>=t)return 1;if(x>t/2)return 1-integrate(t-x);return integrate(x);
+ }
+ function integrate(x){
+  let v=0;
+  for(let mask=0;mask<(1<<n);mask++){
+   let k=x,sign=1;
+   for(let j=0;j<n;j++)if(mask&(1<<j)){k-=widths[j];sign=-sign}
+   if(k>0)v+=sign*k**n;
+  }
+  return clamp(v/divisor,0,1);
+ }
+ return clamp(tail(c.lsl-base)+(c.usl===null?0:tail(t-(c.usl-base))),0,1);
+}
+function analyze(c){
+ const err=validate(c);if(err)throw new Error(err);
+ const ps=c.parts,ds=ps.map(distribution),linear=a=>zero(sum(a.map((v,i)=>v*ps[i].a)));
+ const v=ps.map(p=>p.v),nom=linear(preset(c,'nom')),g=linear(v),min=linear(preset(c,'worst')),max=linear(preset(c,'best'));
+ const mean=linear(ds.map(d=>d.mean)),variance=sum(ds.map(d=>d.sigma**2)),sigma=Math.sqrt(variance);
+ const risk=sigma?clamp(normalCDF((c.lsl-mean)/sigma)+(c.usl===null?0:normalCDF((mean-c.usl)/sigma)),0,1):Number(!!classify(c,mean));
+ const exact=uniformRisk(c,ds),costs=ps.map(cost);
+ const rank=ps.map((p,i)=>({i,ratio:variance?ds[i].sigma**2/variance:0,shift:p.a*(ds[i].mean-p.n)})).sort((a,b)=>b.ratio-a.ratio);
+ return {nom,g,min,max,mean,sigma,ds,rank,risk,exact,rate:exact??risk,pass:!classify(c,g),worst:!(classify(c,min)||classify(c,max)),partFail:ps.filter(p=>outside(p,p.v)),total:sum(c.m===2?v.slice(0,2):v.slice(1)),cost:sum(costs),costs};
+}
+// A repeatable uniform draw per component per trial, including fixed dimensions.
+function rng(seed){let a=seed>>>0;return ()=>{let t=a=(a+0x6d2b79f5)>>>0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return (((t^t>>>14)>>>0)+.5)/4294967296}}
+function capabilities(c,m,s){
+ const both=c.usl!==null;
+ if(!(s>0))return both?{Cp:null,Cpk:null}:{Cpl:null};
+ const l=(m-c.lsl)/(3*s);
+ return both?{Cp:(c.usl-c.lsl)/(6*s),Cpk:Math.min(l,(c.usl-m)/(3*s))}:{Cpl:l};
+}
+function wilson(bad,n){
+ const z=1.95996398454,p=bad/n,a=p+z*z/(2*n),b=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n),d=1+z*z/n;
+ return [Math.max(0,(a-b)/d),Math.min(1,(a+b)/d)];
+}
+function factory(c){
+ const a=analyze(c),ps=c.parts,ds=a.ds,n=c.count,r=rng(c.seed), data=new Float64Array(n),cols=ps.map(()=>new Float64Array(n));
+ const bins=[0,0,0,0],out=ps.map(()=>0);
+ let i=0,avg=0,m2=0,min=Infinity,max=-Infinity;
+ function advance(limit){
+  for(let end=Math.min(n,i+limit);i<end;i++){
+   let x=0;
+   for(let j=0;j<ps.length;j++){
+    let v=ds[j].sample(r());cols[j][i]=v;x+=ps[j].a*v;
+    if(outside(ps[j],v))out[j]++;
+   }
+   x=zero(x);data[i]=x;bins[classify(c,x)]++;
+   const delta=x-avg;avg+=delta/(i+1);m2+=delta*(x-avg);
+   min=Math.min(min,x);max=Math.max(max,x);
+  }return i;
+ }
+ function finish(){
+  if(i!==n)throw Error('量産処理が完了していません。');
+  const sigma=Math.sqrt(Math.max(0,m2/n)),bad=n-bins[0];
+  return {data,cols,s:{n,seed:c.seed,bins,out,avg,sigma,min,max,bad,rate:bad/n,ci:wilson(bad,n),cap:capabilities(c,avg,sigma)}};
+ }
+ return {advance,finish};
+}
+function simulate(c){const run=factory(c);run.advance(c.count);return run.finish()}
+function diagnosis(){
+ const rows=[];
+ const check=(n,e,x,accuracy=1e-8)=>rows.push({n,e,x,pass:typeof e==='number'?Number.isFinite(x)&&Math.abs(e-x)<=accuracy:e===x,accuracy});
+ let c=model(),a=analyze(c);
+ check('基準・合計',99.8,a.total);check('基準すきま',.2,a.g);check('幾何状態','すきまあり',geometry(c,a.g));
+ check('単品 σ',.2/Math.sqrt(12),a.ds[1].sigma);check('平均 μ',.2,a.mean);check('合成 σ',.4/Math.sqrt(12),a.sigma);check('理論干渉確率',1/24,a.exact);
+ for(const [k,t,g] of [['max',100.2,-.2],['min',99.4,.6]]){
+  preset(c,k).forEach((v,i)=>c.parts[i].v=v);a=analyze(c);let s=k==='max'?'最大':'最小';check(s+'寸法・合計',t,a.total);check(s+'寸法・すきま',g,a.g);
+ }
+ Object.assign(c.parts[0],{lo:-.1,hi:.1,t:'uniform'});a=analyze(c);
+ check('ケース変動・下限',-.3,a.min);check('ケース変動・上限',.7,a.max);
+ for(const [m,l,h,v] of [[1,-.1,.2,.05],[2,-.18,.18,0]]){
+  let b=analyze(model(m)),t=m===1?'スペーサ':'段差';
+  check(t+' 基準',v,b.nom);check(t+' 最小',l,b.min);check(t+' 最大',h,b.max);
+ }
+ c=model(2);check('負の段差・規格内',0,classify(c,-.05));check('上限外',3,classify(c,.101));
+ c=model();c.parts.forEach(p=>p.t='fixed');check('全寸法固定',0,analyze(c).sigma);check('σ＝0 の Cpl','算出不可',capabilities(c,.2,0).Cpl??'算出不可');
+ check('切断 ±1σ',.539560093754897,gaussian(0,1,-1,1).sigma);
+ check('片側切断 μ',.459862229286426,gaussian(0,1,0,1).mean);
+ check('正規分布 Φ(1)',.8413447461,normalCDF(1));
+ c=model();c.count=100000;const s=simulate(c).s,rep=simulate(c).s;
+ check('10万台 干渉率 (±0.004)',1/24,s.rate,.004);
+ check('同一シード・不良数',s.bad,rep.bad);check('同一シード・平均',s.avg,rep.avg,0);
+ check('合否の総数',100000,sum(s.bins));check('一様・公差外',0,sum(s.out));
+ c.usl=.3;check('上限超過',3,classify(c,.301));c.lsl=.1;check('すきま不足',2,classify(c,.05));check('干渉を優先',1,classify(c,-.2));check('両側 Cpk',2/3,capabilities(c,.2,.05).Cpk);
+ c.parts[0].lo=.1;check('偏差の逆転検出',true,!!validate(c));return rows;
+}
+
+// Orthographic renderer. All projected surfaces and hit targets share world coordinates.
+const V={yaw:.49,el:.445,zoom:1,tx:0,ty:0,spin:false,dim:true,clip:false,pan:false,hidden:new Set,ghost:new Set,explode:0,anim:null,two:false,scale:1,view:'iso',hits:[]};
+const poses={iso:[.49,.445],front:[0,0],side:[Math.PI/2,0],top:[0,Math.PI/2]};
+const views={iso:'等角表示',front:'正面',side:'側面',top:'上面',free:'自由視点'};
+function look(at='iso'){
+ Object.assign(V,{view:at,yaw:poses[at][0],el:poses[at][1],zoom:1,tx:0,ty:0,spin:false});draw();
+}
+function clearView(){
+ V.hidden.clear();V.ghost.clear();Object.assign(V,{clip:false,pan:false,explode:0,anim:null,scale:1,dim:true});look();
+}
+let scheduled=false,lastFrame=0;
+function draw(){if(!scheduled){scheduled=true;requestAnimationFrame(frame)}}
+function frame(time){
+ scheduled=false;if(!document.getElementById('scene')||!a||page!=='lab')return;
+ if(V.spin&&!V.two){V.yaw+=Math.min(60,time-lastFrame)*.00038;V.view='free';draw()}
+ if(V.anim){
+  const t=clamp((time-V.anim.start)/V.anim.ms,0,1),smooth=t*t*(3-2*t);
+  V.explode=V.anim.from+(V.anim.to-V.anim.from)*smooth;
+  if(t===1){V.anim=null;updateViewTools()}else draw();
+ }
+ lastFrame=time;renderCAD();
+}
+function animate(to,play=false){
+ V.spin=false;
+ if(play){if(!document.getElementById('scene').getContext('2d'))return;V.explode=1;V.hidden.clear();V.ghost.clear();V.two=false;V.zoom=1;V.tx=V.ty=0}
+ V.anim={start:performance.now(),ms:play?2700:750,from:V.explode,to};updateViewTools();draw();
+}
+function renderCAD(){
+ const el=document.getElementById('scene'),ctx=el.getContext('2d'),alt=document.getElementById('flat');
+ const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
+ if(!ctx||V.two){alt.hidden=false;alt.innerHTML=flatView();el.style.visibility='hidden';return}
+ alt.hidden=true;el.style.visibility='';
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ V.hits=[];
+ const sn=Math.sin(V.yaw),cs=Math.cos(V.yaw),se=Math.sin(V.el),ce=Math.cos(V.el),m=c.m;
+ const vals=c.parts.map(p=>p.v),len=m===2?Math.max(a.total,vals[2]):Math.max(a.total,vals[0]),u=len/100,
+ H=m===2?vals[2]/u:vals[0]/u, S=a.total/u,scale=V.scale,diff=(H-S)*(scale-1);
+ const step=m===2, end=H+diff,center=step?0:Math.max(S,end)/2;
+ const ext=V.explode,expanded=ext*15,base=step?0:-center;
+ const ax=(step?111:Math.max(S,end)+21+expanded*2),ay=step?53:43,az=step?Math.max(134,Math.max(S,end)+34+ext*20):53+expanded*1.7;
+ const k=Math.min((w*(step?.79:.88))/(Math.max(63,Math.abs(cs)*ax+Math.abs(sn)*ay)),(h*(step?.79:.77))/(az*ce+se*(Math.abs(sn)*ax+Math.abs(cs)*ay)))*V.zoom;
+ const ox=w*.5+V.tx,oy=h*(w<480&&!step?.46:.515)+V.ty,cz=step?Math.max(refHeight(),100)/2+ext*7:12+ext*13;
+ function refHeight(){return Math.max(S,end)}
+ function project(x,y,z){x+=base;return [ox+(cs*x+sn*y)*k,oy+(se*(sn*x-cs*y)-ce*(z-cz))*k]}
+ const pt=p=>project(...p);
+ const cyan='#50e6ff',mint='#4ce6af',red='#ff6277';
+ let obj=-1;
+ function path(arr,close=true){ctx.beginPath();arr.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));if(close)ctx.closePath()}
+ function line(arr,col,width=1,dash=[]){ctx.setLineDash(dash);path(arr,false);ctx.strokeStyle=col;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([])}
+ function poly(arr,fill,stroke,width=.8,hit=true){
+  let p=arr.map(pt);path(p);
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+  if(hit&&obj>=0)V.hits.push([p,obj]);return p;
+ }
+ function gradient(p,q,colors){
+  let g=ctx.createLinearGradient(...p,...q);colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s));return g;
+ }
+ function label(pos,text,col='#cad8e8',size=13,angle=0,back=true){
+  ctx.save();ctx.translate(...pos);ctx.rotate(angle);ctx.font='600 '+size+'px ui-monospace, Consolas, "Liberation Mono", monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  if(back){const tw=ctx.measureText(text).width+10;ctx.fillStyle='rgba(13,23,36,.93)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-tw/2,-size*.76,tw,size*1.52,3);else ctx.rect(-tw/2,-size*.76,tw,size*1.52);ctx.fill()}
+  ctx.fillStyle=col;ctx.fillText(text,0,.5);ctx.restore();
+ }
+ function measure(p,q,offset,txt,color,small=false,shift=0){
+  const A=pt(p),B=pt(q),dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy);
+  if(len<8)return;
+  let vx=dx/len,vy=dy/len,nx=-vy,ny=vx;
+  if(ny<0){nx=-nx;ny=-ny}
+  const move=(p,s,t)=>[p[0]+vx*s+nx*t,p[1]+vy*s+ny*t],a=move(A,0,offset),b=move(B,0,offset),sign=Math.sign(offset);
+  line([move(A,0,sign*3),move(a,0,sign*5)],color+'aa',1);
+  line([move(B,0,sign*3),move(b,0,sign*5)],color+'aa',1);
+  line([a,b],color,.95);
+  for(let [p,sg] of [[a,1],[b,-1]]){path([p,move(p,6*sg,2.5),move(p,6*sg,-2.5)]);ctx.fillStyle=color;ctx.fill()}
+  let angle=Math.atan2(dy,dx);if(angle>Math.PI/2)angle-=Math.PI;if(angle< -Math.PI/2)angle+=Math.PI;
+  if(!small||len>43)label(move(a,len/2,shift||(small&&len<86?sign*12:0)),txt,color,w<480?11:small?12:14,angle);
+ }
+ // Machined surfaces, chamfers, edge highlights and recessed socket heads.
+ const metal={
+ steel:['#d4e1ed','#9aafc3','#8fa6bd','#627c96','#455b74','#304761','#e6f2fe'],
+ dark:['#8298b1','#475e79','#415771','#24384f','#26384d','#142235','#99afc6'],
+ cyan:['#83edff','#2bbfdd','#18bfdf','#087eaa','#087ca2','#074660','#86f5ff'],
+ red:['#ff92a0','#f04e68','#f95168','#ab2245','#c1384f','#841c3a','#ffbfca'],
+ green:['#72ffd3','#27c997','#28cf9f','#107e72','#098668','#14594d','#adffde'],
+ blue:['#b2c9e2','#738ea9','#7590ae','#4b6481','#3f5673','#2b3d52','#d9eaff']
+ };
+ function box(x1,x2,y1,y2,z1,z2,material,bev=1.25){
+  if(x2<=x1||y2<=y1||z2<=z1)return;
+  const b=Math.min(bev,(x2-x1)*.17,(z2-z1)*.21,(y2-y1)*.2),m=metal[material],edge=material==='cyan'?cyan:'#17283b',z=z2-b*.6;
+  const ring=[[x1+b,y1],[x2-b,y1],[x2,y1+b],[x2,y2-b],[x2-b,y2],[x1+b,y2],[x1,y2-b],[x1,y1+b]];
+  const top=ring.map(([x,y])=>[clamp(x,x1+b*.58,x2-b*.58),clamp(y,y1+b*.58,y2-b*.58),z2]);
+  let grad=gradient(project(x1,y1,z2),project(x2,y2,z2),[m[0],m[1],m[0]]);
+  for(let i=0;i<8;i++){
+   const j=(i+1)%8,[x,y]=ring[i],[X,Y]=ring[j];
+   const facing=(Y-y)*sn+(X-x)*cs, show=facing>0;
+   const front=i===0||i===4,f=front?2:4;
+   if(show){
+    let g=gradient(project(x,y,z),project(x,y,z1),[m[f],m[f+1],m[f+1],m[f]]);
+    poly([[x,y,z1],[X,Y,z1],[X,Y,z],[x,y,z]],g,edge,.6);
+    if(i%2===0){line([project(x,y,z-.2),project(X,Y,z-.2)],m[6]+'99',.8);line([project(x,y,z1+.45),project(X,Y,z1+.45)],'#0b172865',1.4)}
+   }
+   if(show||se>.62)poly([[x,y,z],[X,Y,z],top[j],top[i]],show?(i===0||i===6?m[6]:m[0]):m[1],m[6],.36);
+  }
+  if(se>.0001)poly(top,grad,edge,.75);
+  if(material==='cyan'&&se>.0001)line([...top,top[0]].map(pt),cyan,1.25);
+ }
+ function circle(x,y,z,r,mode,n=28){
+  return Array.from({length:n},(_,i)=>{let a=i*Math.PI*2/n,d=r*Math.cos(a),e=r*Math.sin(a);return mode===0?[x+d,y+e,z]:mode===1?[x+d,y,z+e]:[x,y+d,z+e]});
+ }
+ function bolt(x,y,z,r,mode=0,head=true){
+  if((mode===0&&se<.05)||(mode===1&&Math.abs(cs)<.05)||(mode===2&&Math.abs(sn)<.05))return;
+  const g=gradient(project(x-r,y,z+r),project(x+r,y,z-r),['#101d2b','#4b6279','#1e3449']);
+  poly(circle(x,y,z,r,mode),g,'#d9edff9c',.75,false);
+  poly(circle(x,y,z,r*.83,mode),'#122031','#20354b',.6,false);
+  if(head){
+   poly(circle(x,y,z,r*.75,mode),gradient(project(x-r,y,z-r),project(x+r,y,z+r),['#41556a','#a1b4c7','#4e6479']),'#273b50',.6,false);
+   poly(circle(x,y,z,r*.41,mode,6),'#101b2a','#cedfee77',.7,false);
+  }else poly(circle(x,y,z,r*.65,mode),'#0b1928','#384b5a',.5,false);
+ }
+ function faceText(x,y,z,text,col,sz,top=false){
+  const p=project(x,y,z),q=project(x+(cs>=0?1:-1),y,z),r=top?project(x,y-(cs>=0?1:-1),z):project(x,y,z-1);
+  if(Math.abs(cs)<.28||sz<1.8)return;
+  ctx.save();ctx.transform((q[0]-p[0])/k,(q[1]-p[1])/k,(r[0]-p[0])/k,(r[1]-p[1])/k,...p);ctx.fillStyle=col;ctx.font='bold '+clamp(k*sz,10,32)+'px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,0,0);ctx.restore();
+ }
+ // Rotational solids aligned with the dimension axis. Each facet has its own normal.
+ function shaft(x1,x2,z,r,material,bore=.47){
+  if(x2<=x1)return;
+  const m=metal[material], count=84,near=sn>0?x2:x1;
+  const ring=(x,t=1)=>circle(x,0,z,r*t,2,count);
+  const l=ring(x1),h=ring(x2);
+  for(let i=0;i<count;i++){
+   const angle=(i+.5)*2*Math.PI/count,ny=Math.cos(angle),nz=Math.sin(angle),j=(i+1)%count;
+   if((-ny*cs*ce+nz*se)<0||V.clip&&ny*cs<0)continue;
+   
+   const tt=clamp(.35+.31*(-.64*ny+.76*nz)+.34*Math.pow(Math.max(0,-.38*ny+.925*nz),20)+.20*Math.pow(Math.max(0,-.99*ny-.1*nz),42),0,1);
+   const rgb=h=>[1,3,5].map(n=>parseInt(h.slice(n,n+2),16)),b=rgb(m[5]),bright=rgb(m[6]);
+   const col='rgb('+b.map((n,j)=>Math.round(n+(bright[j]-n)*tt)).join(',')+')';
+   poly([l[i],h[i],h[j],l[j]],col,col,1);
+  }
+  if(V.clip)box(x1,x2,-.1,.1,z-r,z+r,material,.06);
+  let end=ring(near);
+  if(V.clip)end=end.filter(p=>p[1]*cs>=-.001);
+  if(Math.abs(sn)>.01){
+   poly(end,gradient(project(near,0,z+r),project(near,0,z-r),[m[0],m[3],m[1]]),m[6]);
+   if(!V.clip&&bore){poly(ring(near,.92),null,m[6],.8);poly(ring(near,bore),'#152336',m[6]);}
+  }
+ }
+ function tile(i,fn){
+  if(V.hidden.has(i))return;
+  obj=i;ctx.save();if(V.ghost.has(i))ctx.globalAlpha=.22;fn(i===sel?'cyan':i%2?'blue':'steel');ctx.restore();obj=-1;
+ }
+ function lift(i,n){let x=clamp(ext*n-(n-i-1),0,1);return x*x*(3-2*x)}
+ const spans=[];let pos=0;
+ if(!step)for(let i=1;i<vals.length;i++){
+  const x=pos;pos+=vals[i]/u;spans.push([x,pos,i]);
+ }
+ // Ground shadow and datum.
+ ctx.save();ctx.shadowBlur=20;ctx.shadowColor='#000a';ctx.shadowOffsetY=11;
+ let x0=step?-46:-13,x1=step?46:Math.max(S,end)+13;
+ poly([[x0,-23,-5],[x1,-23,-5],[x1,23,-5],[x0,23,-5]],'#040b1580',null,0,false);ctx.restore();
+ const sort=sn>=0?1:-1;
+ if(!step){
+  const front=cs>=0?-1:1,nearY=V.clip?0:front*19,farY=-front*19;
+  const housing=(which)=>tile(0,mat=>{
+   const active=sel===0?'cyan':'dark';
+   if(which==='floor'){
+    box(-10,end+10,-22,22,-6,-2,active,2);box(-9,end+9,-21,21,-2,0,'blue',1);
+    if(m===0)box(-9,end+9,Math.min(farY,farY*1.15),Math.max(farY,farY*1.15),0,8,active,.65);
+   }else if(which==='lip'){
+    if(!V.clip&&m===0){
+     box(-9,end+9,Math.min(nearY,nearY*1.15),Math.max(nearY,nearY*1.15),0,7,active,.65);
+     for(let x of [-4.3,end*.25,end*.75,end+4.3])bolt(x,front*21.85,3.35,1.72,1);
+    }
+   }else{
+    const left=which==='left',x=left?-9:end;
+    box(x,x+9,Math.min(nearY,farY),Math.max(nearY,farY),0,24,active,1.35);
+    for(let y of [-12,12])if(!V.clip||front*y<0)bolt(x+4.5,y,24,2.65);
+    if(!V.clip)bolt(x+4.5,nearY,15,2,1);
+    if(m===1&&((sn>0)!==left))bolt(left?x:x+9,0,13,6.8,2,false);
+   }
+  });
+  housing('floor');housing(sort>0?'left':'right');
+  if(m===1&&!V.hidden.has(0)){shaft(-14,end+14,13,5,'blue',0)}
+  for(let [x,y,i] of (sort>0?spans:spans.slice().reverse())){
+   const t=lift(i-1,spans.length),z=t*(34+i*2),dx=t*(i-(spans.length+1)/2)*7;
+   x+=dx;y+=dx;
+   tile(i,mat=>{
+    if(m===0){
+     const lo=V.clip&&front<0?0:-16,hi=V.clip&&front>0?0:16;
+     box(x,y,lo,hi,z,z+27,mat,1.15);
+     if(!V.clip&&(y-x)>10)for(let v of [-9,9])bolt((x+y)/2,v,z+27,2.32,0,false);
+     const onTop=V.el>1.05;
+     faceText((x+y)/2,onTop?0:front*(V.clip?0:16),onTop?z+27:z+16.5,c.parts[i].id,sel===i?'#e0fcff':'#e6f3ff',Math.min(4.7,(y-x)*.35),onTop);
+     if(sel===i&&!onTop)line([project(x+.8,nearY/19*16,z),project(x+.8,nearY/19*16,z+26)],cyan,1.3);
+    }else{
+     let rad=i===2?10:13;shaft(x,y,z+13,rad,mat,5/rad);
+     faceText((x+y)/2,front*rad,z+14,c.parts[i].id,mat==='cyan'?'#e5fcff':'#213855',4.5);
+    }
+   });
+  }
+  housing(sort>0?'right':'left');housing('lip');
+  if(!ext&&!V.hidden.has(0)&&!V.hidden.has(vals.length-1)&&a.g!==0){
+   let x=Math.min(S,end),y=Math.max(S,end),col=a.g<0?red:mint;
+   const edge=V.clip?0:front*(m===1?12:16);
+   if(m===1){
+    line([project(x,edge,13),project(y,edge,13)],col,3);
+    line([project(y,edge,13),project(y,0,26)],col,2);
+   }else{
+   poly([[x,edge,7],[y,edge,7],[y,edge,27],[x,edge,27]],col+'c0',col,1,false);
+   poly([[x,edge,27],[y,edge,27],[y,-front*16,27],[x,-front*16,27]],col+'af',col,1,false);}
+   if(V.dim&&Math.abs(cs)>.24&&se<.96&&w>490){
+    let b=project((x+y)/2,edge,12),e=[b[0]+sort*23,b[1]+28],l=[e[0]+sort*21,e[1]];
+    line([b,e,l],col,1.2);ctx.fillStyle=col;ctx.beginPath();ctx.arc(...b,2.5,0,2*Math.PI);ctx.fill();
+    if(w>490&&l[0]>45&&l[0]<w-45)label([l[0],l[1]+11],'G '+fmt(a.g),col,12);
+   }
+  }
+  if(V.dim&&ext>.25)for(const [x,y,i] of spans){
+   const t=lift(i-1,spans.length);if(t<.62||V.hidden.has(i))continue;
+   const q=project((x+y)/2,0,7),p=project((x+y)/2+t*(i-(spans.length+1)/2)*7,0,t*(34+i*2));
+   line([p,q],cyan,1.4,[4,4]);const alpha=Math.atan2(p[1]-q[1],p[0]-q[0]);
+   for(let angle of [alpha-.45,alpha+.45])line([q,[q[0]+8*Math.cos(angle),q[1]+8*Math.sin(angle)]],cyan,1.6);
+  }
+  if(V.dim&&!ext&&Math.abs(cs)>.24){
+   const offset=clamp(k*6,19,35);
+   measure([0,farY,24],[end,farY,24],-offset,fmt(vals[0])+' mm',cyan);
+   for(const [x,y,i] of spans)measure([x,22*front,-6],[y,22*front,-6],offset,fmt(vals[i]),sel===i?cyan:'#becddd',true);
+  }
+ }else{
+  let top=vals[0]/u,ref=end,dir=cs>=0?-1:1;
+  box(-46,46,-21,21,-6,0,'dark',1.7);
+  const shapes=[[-36,-1,0,top,0],[-36,-1,top,S,1],[4,39,0,ref,2]];
+  for(const [x,y,b,t,i] of (sn<0?[shapes[2],shapes[0],shapes[1]]:shapes))tile(i,mat=>{
+   let z=i===1?ext*24:ext*4;
+   box(x,y,V.clip&&cs>=0?0:-15,V.clip&&cs<0?0:15,b+z,t+z,mat,1.2);
+   faceText((x+y)/2,V.clip?0:dir*15,(b+t)/2+z,c.parts[i].id,'#e8f6ff',7);
+  });
+  if(V.dim&&ext>.45){
+   const q=project(-18,-16,top+2),p=project(-18,-16,top+ext*21);
+   line([p,q],cyan,1.6,[4,3]);line([[q[0]-4,q[1]-6],q,[q[0]+4,q[1]-6]],cyan,1.8);
+  }
+  if(V.dim&&!ext&&ce>.1){
+   for(const [x,y,b,t,i] of shapes)measure([i===2?y:x,dir*15,b],[i===2?y:x,dir*15,t],(i===2?1:-1)*sort*25,fmt(vals[i]),sel===i?cyan:'#cbd9ed',true);
+   line([project(-40,dir*15,S),project(40,dir*15,S)],a.pass?mint:red,1.4,[4,3]);
+   line([project(-43,dir*21,0),project(43,dir*21,0)],cyan,1.4);
+   label(project(0,dir*20,-12),'基準面   0',cyan,12);label(project(0,0,Math.max(ref,S)+15),'↑ A+B − C   '+signed(a.g),a.pass?mint:red,13);
+  }
+ }
+ // Screen-space orientation triad.
+ const O=w<480?[35,42]:[37,h-40],axes=[[cs,sn*se,'X','#ff7886'],[sn,-cs*se,'Y','#5adbaa'],[0,-ce,'Z','#67aafc']];
+ for(let [x,y,t,col] of axes){let l=Math.hypot(x,y);if(l<.07)continue;
+  let e=[O[0]+x*24,O[1]+y*24];line([O,e],col,1.7);label([e[0]+x/l*9,e[1]+y/l*9],t,col,11,0,false)}
+ ctx.fillStyle='#ecf7ff';ctx.beginPath();ctx.arc(...O,2.6,0,Math.PI*2);ctx.fill();
+}
+function pickTarget(x,y){
+ for(let [path,id] of V.hits.slice().reverse()){
+  let on=false;
+  for(let i=0,j=path.length-1;i<path.length;j=i++){
+   const [p,q]=path[i],[r,s]=path[j];
+   if((q>y)!==(s>y)&&x<(r-p)*(y-q)/(s-q)+p)on=!on;
+  }if(on)return id;
+ }return -1;
+}
+
+function flatView(){
+ const st=c.m===2,ps=c.parts,s=a.total,h=ps[st?2:0].v,fac=V.scale,d=(h-s)*fac,end=s+d,unit=(st?188:460)/Math.max(s,end);
+ const rect=(x,y,w,h,col,attrs='')=>`<rect x="${x}" y="${y}" width="${Math.max(.01,w)}" height="${Math.max(.01,h)}" fill="${col}" ${attrs}/>`;
+ const txt=(x,y,t,fill='#d3e2f3',fs=15)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" fill="${fill}">${t}</text>`;
+ let out='',x=65;
+ function piece(i,x,y,w,h){
+  if(V.hidden.has(i))return '';
+  return `<g data-pick="${i}" opacity="${V.ghost.has(i)?.24:1}" style="cursor:pointer">`+rect(x,y,w,h,sel===i?'#057ea5':'#445e79','stroke="'+(sel===i?'#52ebff':'#97b1ca')+'" stroke-width="1.4"')+txt(x+w/2,y+h/2+5,ps[i].id,'white',20)+(V.dim&&w>66?txt(x+w/2,y+h/2+27,fmt(ps[i].v)): '')+'</g>';
+ }
+ if(st){
+  let t=ps[0].v*unit;
+  out+=piece(0,130,251-t,144,t)+piece(1,130,251-s*unit,144,s*unit-t)+piece(2,306,251-end*unit,144,end*unit);
+  out+=rect(110,251,360,3,'#50e6ff')+txt(290,278,'共通基準面　↑ 正方向');
+  out+=rect(274,251-Math.max(end,s)*unit,32,Math.abs(d)*unit,a.pass?'#47e4b2':'#ff637c')+txt(290,35,'G = A + B − C　 '+signed(a.g)+' mm');
+ }else{
+  if(!V.hidden.has(0))out+=`<g data-pick="0" opacity="${V.ghost.has(0)?.25:1}">`+rect(52,92,13,133,'#8498b1')+rect(65+end*unit,92,13,133,'#8498b1')+rect(52,225,end*unit+26,12,'#8498b1')+'</g>';
+  for(let i=1;i<ps.length;i++){let w=ps[i].v*unit;out+=piece(i,x,116,w,109);x+=w}
+  if(V.dim)out+=txt(290,72,'H　'+fmt(h)+' mm','#4edef9',19);
+  out+=rect(Math.min(x,65+end*unit),103,Math.max(1,Math.abs(d)*unit),122,a.g<0?'#ff637c':'#4ee5b0')+txt(290,281,'G　'+fmt(a.g)+' mm',a.pass?'#4ee5b0':'#ff6572',20);
+ }
+ return `<svg viewBox="0 0 580 310" role="img" aria-label="二次元寸法連鎖" style="width:100%;max-height:90%">${out}</svg>`;
+}
+function gestures(el){
+ const pointers=new Map();let start=null,move=false;
+ el.addEventListener('contextmenu',e=>e.preventDefault());
+ const info=()=>{
+  const [p,q]=[...pointers.values()];return !q?{x:p.x,y:p.y,d:0}:{x:(p.x+q.x)/2,y:(p.y+q.y)/2,d:Math.hypot(p.x-q.x,p.y-q.y)};
+ };
+ const capture=()=>{start={...info(),yaw:V.yaw,el:V.el,z:V.zoom,tx:V.tx,ty:V.ty}};
+ el.onpointerdown=e=>{
+  el.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});capture();move=pointers.size>1;start.pan=e.shiftKey||e.button!==0||V.pan;
+ };
+ el.onpointermove=e=>{
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const {x,y,d}=info(),dx=x-start.x,dy=y-start.y;
+  if(!move&&Math.hypot(dx,dy)<3)return;move=true;V.spin=false;
+  if(d||start.pan){V.tx=start.tx+dx;V.ty=start.ty+dy;if(d&&start.d)V.zoom=clamp(start.z*d/start.d,.28,7)}
+  else{V.yaw=start.yaw+dx*.009;V.el=clamp(start.el+dy*.008,0,Math.PI/2);V.view='free'}
+  draw();
+ };
+ el.onpointerup=el.onpointercancel=e=>{
+  pointers.delete(e.pointerId);
+  if(!move&&e.type==='pointerup'){let r=el.getBoundingClientRect(),i=pickTarget(e.clientX-r.left,e.clientY-r.top);if(i>=0)choose(i)}
+  if(pointers.size)capture();updateViewTools();
+ };
+ el.addEventListener('wheel',e=>{e.preventDefault();V.zoom=clamp(V.zoom*Math.exp(-e.deltaY*.0014),.28,7);draw()},{passive:false});
+}
+
+
+// Interface state. The editable form has its own draft, separate from the last valid configuration.
+const $=id=>document.getElementById(id);
+const icons={
+ cube:'M12 2 2.5 7.2v10L12 22l9.5-4.8v-10ZM2.5 7.2 12 12l9.5-4.8M12 12v10M7 4.7l9.5 5',
+ chart:'M3 3v18h18M7 16v-5m5 5V5m5 11V8',
+ factory:'M3 21V10l6 3v-3l6 3 2-10h3l1 18H3Zm4-4h1m3 0h1m3 0h2',
+ compare:'M4 4h6v16H4zM14 4h6v16h-6zM7 8v8m10-5v5',
+ target:'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5L21 3m-5 1 1 3 3 1',
+ book:'M12 6C9 4 6 3.5 2 4v15q5-1 10 1 5-2 10-1V4q-6-1-10 2v14',
+ folder:'M2 6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20',
+ sliders:'M3 6h5m4 0h9M8 4h4v4H8zM3 12h10m4 0h4m-8-2h4v4h-4zM3 18h3m4 0h11M6 16h4v4H6z',
+ reset:'M3 11a9 9 0 1 1 3 8M3 4v7h7',
+ orbit:'M20 9q-2-2-6-2M4 13q-3-3 0-5l3-1m10 0 4 2-1-4M4 12q-5 5 7 6t10-5M9 4q-3 5 0 14t6-2q1-6-2-12',
+ eye:'M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+ off:'M3 3l18 18M10 5q7-1 12 7l-3 4m-3 2Q8 22 2 12l3-4',
+ home:'M2 11 12 3l10 8m-17-2v12h14V9M10 21v-7h4v7',
+ fit:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',
+ hand:'M3 12h18M12 3v18M6 9l-3 3 3 3m12-6 3 3-3 3M9 6l3-3 3 3m-6 12 3 3 3-3',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',
+ ruler:'M3 5v14m18-14v14M3 12h18m-14-3-4 3 4 3m10-6 4 3-4 3',
+ layers:'m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5',
+ cut:'M9 3H4v18h5M15 3h5v18h-5M12 2v4m0 4v4m0 4v4M15 8l5-4m-5 9 5-4m-5 9 5-4',
+ play:'M6 3 21 12 6 21Z',stop:'M5 5h14v14H5Z',
+ ghost:'M15 9a6 6 0 1 1-12 0 6 6 0 1 1 12 0ZM21 15a6 6 0 1 1-12 0 6 6 0 1 1 12 0Z',
+ activity:'M2 12h5l3-9 5 18 3-9h4',
+ check:'M4 12l5 5L20 6',close:'M6 6l12 12m0-12L6 18',
+ random:'M3 6h2q5 0 7 6t7 6h2M3 18h3q2 0 4-3m4-6q2-3 5-3h2m-3-3 3 3-3 3m0 6 3 3-3 3',
+ base:'M3 12h18m-9-9v18M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
+ peak:'M3 19h18M5 14l7-8 7 8',valley:'M3 5h18M5 10l7 8 7-8',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.4',
+ tools:'M4 3h16v18H4ZM8 8l1 1 2-2m3 1h3M8 13l1 1 2-2m3 1h3m-9 4h9',
+ save:'M4 3h13l4 4v14H3V3Zm3 0v6h9V3m-9 18v-8h10v8',
+ file:'M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8m-8 4h6',
+ curve:'M2 19h20M2 16c8 0 6-12 10-12s2 12 10 12',
+ chain:'M9 8H7a4 4 0 1 0 0 8h2m6-8h2a4 4 0 1 1 0 8h-2M8 12h8',
+ flash:'M14 2 4 14h7l-1 8 10-13h-7Z',
+ case:'M3 4h18v16H3ZM6 8h12v8H6Z',
+ warn:'M12 3 2 21h20ZM12 9v4m0 3v1'
+};
+const ic=name=>name?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`:'';
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const btn=(act,label,icon='',cl='btn',attrs='')=>`<button type="button" data-act="${act}" class="${cl}" ${attrs}>${ic(icon)}${label}</button>`;
+const tool=(act,title,icon,on=false,attrs='')=>btn(act,'',icon,'icon'+(on?' on':''),`title="${title}" aria-label="${title}" ${attrs}`);
+const opt=(s,name,selected)=>`<option value="${s}" ${s===selected?'selected':''}>${esc(name)}</option>`;
+const nf=x=>Number(x).toLocaleString('ja-JP'),fmt=(n,d=3)=>n==null?'—':Math.abs(n)>EPS&&Math.abs(n)<.5*10**-d?n.toExponential(2):zero(n).toFixed(d).replace(/^-0\.0+$/,x=>x.slice(1));
+const signed=(n,d=3)=>(n>EPS?'+':'')+fmt(n,d),pc=(x,k=2)=>x===null?'—':fmt(x*100,k)+'%',MM=x=>fmt(x)+' mm';
+const kv=(l,v,cl='')=>`<div class="kv"><span>${l}</span><b class="${cl}">${v}</b></div>`;
+const title=(icon,txt)=>`<h2>${ic(icon)}${txt}</h2>`;
+const metric=(name,val,cl='')=>`<div><span>${name}</span><strong class="${cl}">${val}</strong></div>`;
+const pill=(pass,yes='合格',no='不合格')=>`<span class="pill ${pass?'':'fail'}">${ic(pass?'check':'close')}${pass?yes:no}</span>`;
+const smallNum=n=>Number.isFinite(n)?String(+n.toPrecision(13)):'';
+const nc=(n,d=3)=>Number.isFinite(n)?(Math.abs(+n.toFixed(d)-n)<1e-12?fmt(n,d):smallNum(n)):'';
+let dragSlider=false;
+let c=model(),a=analyze(c),sel=1,page='lab',tab='range',result=null,basePlan=null,task=-1,openSections=new Set(),errors='',job=null,draft=clone(c),timerId,manualSeed=1,diagnosisResult=null;
+const pages={lab:['組立実験','cube'],analysis:['公差解析','chart'],factory:['仮想量産','factory'],compare:['改善比較','compare'],cases:['原因究明','target']};
+const gap=()=>c.m===2?'段差':'すきま',current=()=>c.parts[sel],totalName=()=>c.m===2?'高さ A＋B':'部品合計';
+function toast(t){clearTimeout(timerId);$('toast').textContent=t;$('toast').hidden=false;timerId=setTimeout(()=>$('toast').hidden=true,3200)}
+function header(){
+ $('nav').innerHTML=Object.entries(pages).map(([key,[title,icon]])=>btn('page:'+key,title,icon,page===key?'active':'',page===key?'aria-current="page"':'')).join('');
+ $('actions').innerHTML=btn('guide','<span>技術図鑑</span>','book','','aria-label="技術図鑑" title="技術図鑑"')+btn('data','<span>データ</span>','folder','','aria-label="データ管理" title="設定保存・入出力"')+tool('help','使い方','info');
+ $('footLabel').innerHTML=ic('info')+'教育用シミュレーター<span class="footlong">　一次元の寸法連鎖を解析。設計判断・製品保証・安全性評価には使用できません。</span>';
+ $('footInfo').innerHTML='<span>単位　mm</span>';
+ $('diag').innerHTML=ic('activity')+'システム診断';
+ $('close').innerHTML=ic('close');
+ $('mission').hidden=task<0;
+ if(task>=0)$('mission').innerHTML=`<b>課題 ${task+1}　${cases[task].title}</b><span>${cases[task].goal}</span>${btn('hint','ヒント・解説','book','text')}${btn('stopcase','課題を終了','close','text')}`;
+}
+function num(f,label,x,unit='',d=3,extra=''){
+ return `<label>${label?'<span>'+label+'</span>':''}<div class="${unit?'field':''}"><input aria-label="${label||f}" data-num="${f}" id="in-${f}" value="${nc(x,d)}" inputmode="${d?'decimal':'numeric'}" autocomplete="off" ${extra}>${unit?'<em>'+unit+'</em>':''}</div></label>`;
+}
+function accordion(id,label,icon,body){
+ return `<details data-section="${id}" ${openSections.has(id)?'open':''}><summary>${ic(icon)}${label}</summary><div class="detailsbody stack">${body}</div></details>`;
+}
+function listParts(){
+ return c.parts.map((p,i)=>`<div class="part ${sel===i?'selected':''} ${V.hidden.has(i)?'off':''}">
+ <button data-act="select:${i}" aria-pressed="${sel===i}" title="${esc(p.name)}"><span class="viscode" hidden>${p.id}</span>${ic(p.id==='H'?'case':'cube')}<span>${esc(p.name)}</span><span class="mono ${outside(p,p.v)?'bad':''}">${fmt(p.v)}</span></button>
+ ${tool('eye:'+i,esc(p.name)+'を'+(V.hidden.has(i)?'表示':'非表示'),V.hidden.has(i)?'off':'eye')}</div>`).join('');
+}
+function manual(){
+ const p=current(),q=W(p),f=q?clamp((p.v-L(p))/q,0,1)*100:0;
+ return `<input type="range" aria-label="実測寸法を公差内で調整" id="slider" min="0" max="1000" step="1" value="${f*10}" style="--level:${f}%" ${!q?'disabled':''}><div class="spread small mono"><span>${fmt(L(p))}</span><span>${fmt(U(p))}</span></div>`;
+}
+function editor(){
+ const p=current(),dn=p.t==='normal'||p.t==='trunc',st=c.m===2,sym=near(-p.lo,p.hi)&&p.hi>0;
+ let old=$('editor').scrollTop;
+ $('editor').innerHTML=`<div class="mobileResult" id="mobileResult"></div><div class="block">
+ <div class="spread">${title('sliders','実験条件')}${tool('reset','初期条件に戻す','reset')}</div>
+ <label><span class="small">実験モデル</span><select aria-label="実験モデル" id="model">${models.map((m,i)=>opt(i,'0'+(i+1)+'　'+m.name,c.m)).join('')}</select></label>
+ </div>
+ <div class="block"><div class="spread"><h3>構成部品</h3><span class="tag">実測値 (mm)</span></div><div id="partlist">${listParts()}</div></div>
+ <div class="block">
+ <div class="spread"><h3>寸法設定</h3><span class="small cyan" id="selectedName">${esc(p.name)}</span></div>
+ <div class="stack">
+ ${num('n','基準寸法',p.n,'mm')}
+ <div class="two">${num('lo','下限偏差',p.lo)}${num('hi','上限偏差',p.hi)}</div>
+ <div>${num('v','実測寸法',p.v,'mm')}<div id="sl">${manual()}</div></div>
+ </div>
+ <div id="statusV" class="small bad"></div><div id="distFlag" class="small mt"></div>
+ ${c.m===1&&sel===2?`<div class="row mt">${btn('shim:-1','−0.01 mm','','btn stretch')}${btn('shim:1','+0.01 mm','','btn stretch')}</div>`:''}
+ </div>
+ ${accordion('dist','分布設定','curve',`<select id="distribution" aria-label="分布の種類">${Object.entries(distNames).map(([k,v])=>opt(k,v,p.t)).join('')}</select>
+ ${p.t==='uniform'?'<p class="small">寸法の下限から上限までを均等に抽出します。幅が 0 のときは固定です。</p>':num('mu',p.t==='fixed'?'固定値':p.t==='trunc'?'切断前の中心 μ':'分布中心 μ',p.mu,'mm')}
+ ${dn?num('sd',p.t==='trunc'?'切断前の σ':'標準偏差 σ',p.sd,'mm')+btn('sigma','片側公差幅を 3σ に設定','','btn',sym?'':'disabled')+'<span class="small" id="symInfo">'+(sym?'対称公差で使用できます。':'非対称または幅ゼロの公差では使用できません。')+'</span>':''}
+ <div id="distResult"></div><p class="small">${p.t==='normal'?'公差外の単品も組み立てます。':p.t==='trunc'?'正規分布を規格内に制限します。':'量産には分布設定を使います。固定寸法は偏差を変えても固定のままです。'}</p>`)}
+ ${accordion('limits','組立条件','ruler',num('lsl',st?'段差の下限':'必要最小すきま',c.lsl,'mm')+num('usl',st?'段差の上限':'許容最大すきま',c.usl,'mm',3,st?'':'placeholder="上限なし"')+`<p class="small">上下限と等しい値は合格です。${st?'':'上限なしにするには上限欄を空にします。'}</p>`)}
+ ${accordion('name','部品名・寸法連鎖','chain',`<label><span>部品名称</span><input maxlength="32" id="partName" value="${esc(p.name)}"></label><div class="note">記号 ${p.id}　符号 ${p.a>0?'＋':'−'}（固定）</div><div class="mono small">G = ${models[c.m].eq}</div><p class="small">基準寸法の変更量だけ実測値と分布中心も移動します。偏差は変わりません。</p>`)}
+ ${accordion('price','相対コスト設定','chart',num('cw','基準公差幅',p.cw,'mm')+num('ci','基準指数',p.ci)+num('k','感度（0 ～ 5）',p.k)+'<p class="small">教育用の仮定です。固定寸法と公差幅 0 は集計対象外です。</p>')}
+ <div class="block">${btn('reset','初期条件に戻す','reset','btn full')}</div>`;
+ $('editor').scrollTop=old;
+ $('editor').querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(d.isConnected){if(d.open)openSections.add(d.dataset.section);else openSections.delete(d.dataset.section)}});
+ editUpdates();
+}
+function editUpdates(){
+ $('mobileResult').innerHTML='<span>'+gap()+'　<b class="num '+(a.pass?'green':'bad')+'">'+MM(a.g)+'</b></span>'+pill(a.pass,'合格',reasons(c)[classify(c,a.g)])+btn('jump','組立表示','cube','text');
+ let p=current(),dist=a.ds[sel],sym=near(-p.lo,p.hi)&&p.hi>0;
+ $('partlist').innerHTML=listParts();$('selectedName').textContent=p.name;
+ $('distFlag').textContent=p.t==='fixed'&&W(p)>0?'量産では固定値 '+MM(p.mu)+' を使用します。分布設定で変更できます。':'';
+ $('statusV').textContent=outside(p,p.v)?'実測寸法が単品公差の範囲外です。':'';
+ $('distResult').innerHTML=kv(p.t==='trunc'?'切断後の μ':'平均 μ',MM(dist.mean))+kv(p.t==='trunc'?'切断後の σ':'標準偏差 σ',fmt(dist.sigma,6));
+ if($('symInfo')){document.querySelector('[data-act="sigma"]').disabled=!sym;$('symInfo').textContent=sym?'対称公差で使用できます。':'非対称または幅ゼロの公差では使用できません。'}
+ if(document.activeElement!==$('slider')&&!dragSlider)$('sl').innerHTML=manual();
+ for(let key of ['mu','v'])if($('in-'+key)&&document.activeElement!==$('in-'+key))$('in-'+key).value=nc(p[key]);
+}
+function updateViewTools(){
+ const gl=!!$('scene').getContext('2d');if(!gl)V.two=true;
+ $('viewbar').innerHTML=`<div class="row"><div class="seg">${btn('3d','3D','',V.two?'':'on',gl?'':'disabled')}${btn('2d','2D','',V.two?'on':'')}</div>
+ ${V.two?'':`<select id="pose" aria-label="視点">${Object.keys(views).filter(q=>q!=='free'||V.view==='free').map(t=>opt(t,views[t],V.view)).join('')}</select>`}</div>
+ <div class="toolbar">${tool('dims','寸法補助線','ruler',V.dim)}${V.two?'':tool('pan','平行移動','hand',V.pan)+tool('spin','自動回転','orbit',V.spin)+tool('home','視点リセット','home')}</div>`;
+ $('zoomtools').hidden=V.two;
+ $('zoomtools').innerHTML=tool('zin','拡大','plus')+tool('zout','縮小','minus')+tool('home','全体を表示','fit');
+ $('quick').innerHTML=(V.two?'':btn('play','組立再生','play','play')+btn('explode',V.explode>.001?'組立':'分解','layers',V.explode>.001?'on':'')+btn('clip','断面','cut',V.clip?'on':''))+btn('ghost','透過','ghost',V.ghost.has(sel)?'on':'','title="選択部品の透過"')+`<select id="magnify" title="${gap()}の表示倍率" aria-label="${gap()}の表示倍率">${[1,5,10,25,50].map(v=>opt(v,v===1?'実寸比':'×'+v,V.scale)).join('')}</select>`;
+ overlay();
+}
+function overlay(){
+ $('overlay').innerHTML=[V.scale!==1?(c.m===2?'段差':'すきま・干渉')+'の強調表示 ×'+V.scale:'',!V.two&&V.explode>.001?'分解中の位置は模式表示':'',!V.two&&V.clip?'断面表示':'',V.hidden.size?'非表示 '+[...V.hidden].map(i=>c.parts[i]?.id).join('・'):'',V.pan&&!V.two?'平行移動中':''].filter(Boolean).map(t=>'<span>'+t+'</span>').join(' ');
+}
+function fixScale(){
+ const end=c.parts[c.m===2?2:0].v;
+ if(Math.abs(end-a.total)*(V.scale-1)>Math.max(end,a.total)*.45){
+  V.scale=1;toast('強調量がモデルの45%を超えるため実寸比で表示します。');return true;
+ }return false;
+}
+function presets(){
+ const data=[['nom','基準寸法','base'],['min','すべて最小','valley'],['max','すべて最大','peak'],['rand','ランダム','random']];
+ const active=data.find(([k])=>k!=='rand'&&preset(c,k).every((v,i)=>near(v,c.parts[i].v)));
+ const expr=c.m===2?fmt(a.total)+' − '+fmt(c.parts[2].v):fmt(c.parts[0].v)+' − '+fmt(a.total);
+ $('lower').innerHTML=`<div class="spread"><h3>寸法プリセット</h3><span class="mono small">G = ${models[c.m].eq}</span></div><div class="presets">${data.map(([key,t,icon])=>btn('set:'+key,t,icon,active?.[0]===key?'active':'')).join('')}</div>
+ <div class="formula"><span>${expr} = </span><b class="${a.pass?'green':'bad'}">${fmt(a.g)} mm</b><span>${geometry(c,a.g)}</span>${pill(a.pass)}</div>`;
+}
+function bounds(){
+ const st=c.m===2,lo=Math.min(c.lsl,a.min,a.g,a.nom,0),hi=Math.max(c.usl??-Infinity,a.max,a.g,a.nom,0);
+ const span=hi-lo||1,off=hi===lo?lo-.5:lo,pos=v=>clamp((v-off)/span,0,1)*100,left=pos(c.lsl),right=c.usl===null?100:pos(c.usl);
+ return `<div class="scale" title="白線は現在の${gap()}、緑は機能要求の範囲" style="background:linear-gradient(to right,#ef6376 ${left}%,#39c99d ${left}% ${right}%,#ef6376 ${right}%)"><em style="left:${left}%"></em>${c.usl===null?'':'<em style="left:'+right+'%"></em>'}<i style="left:${pos(a.g)}%"></i></div><div class="scaleLabels"><span>${fmt(off)}</span><span>${fmt(off+span)}</span></div>`;
+}
+function bars(all=false){
+ return `<div class="bars">${a.rank.filter(({i})=>all||c.parts[i].id!=='H'||a.ds[i].sigma).map(({i,ratio})=>`<div class="bar ${sel===i?'selected':''}" title="${esc(c.parts[i].name)}"><span>${esc(c.parts[i].name.length>6?c.parts[i].id:c.parts[i].name)}</span><div class="track"><i style="width:${ratio*100}%"></i></div><span class="num">${a.sigma?pc(ratio,1):'—'}</span></div>`).join('')}</div>`;
+}
+function suggestion(){
+ const top=a.rank[0].ratio,ties=a.rank.filter(x=>near(x.ratio,top)).map(x=>c.parts[x.i].id);
+ if(!a.sigma)return '分散は 0 です。固定値と機能要求を照合してください。';
+ if(Math.abs(a.mean-a.nom)>a.sigma*.15)return '平均が基準から '+signed(a.mean-a.nom)+' mm ずれています。分布中心も確認しましょう。';
+ if(ties.length>1)return ties.join('・')+' の寄与率は同じです。基準寸法の調整も比較しましょう。';
+ return ties[0]+' の分散寄与が最大です。平均の位置と公差管理の負担も確認しましょう。';
+}
+function live(){
+ const flag=classify(c,a.g),col=flag?'bad':'green';
+ $('live').innerHTML=`<div class="block">
+ <div class="spread">${title('activity','解析結果')}${pill(!flag)}</div>
+ <div class="measure"><div class="label">現在の${gap()}</div><div class="${col}"><strong>${fmt(a.g)}</strong><span class="unit">mm</span></div>
+ <div class="row ${col}">${geometry(c,a.g)}${flag===1?'量 '+MM(-a.g):flag>1?' ・ '+reasons(c)[flag]:''}</div></div>
+ ${kv(totalName(),MM(a.total))}${kv('基準'+gap(),MM(a.nom))}
+ ${a.partFail.length?'<p class="small orange">単品公差外　'+a.partFail.map(p=>p.id).join('・')+'</p>':flag?'<p class="small green">全単品が公差内です。</p>':''}</div>
+ <div class="block">
+ <div class="spread"><h3>ワーストケース</h3>${btn('range','詳細','','text')}</div>
+ ${kv('最小'+gap(),MM(a.min),classify(c,a.min)?'bad':'')}${kv('最大'+gap(),MM(a.max),classify(c,a.max)?'bad':'')}
+ ${bounds()}<div class="small mt ${a.worst?'green':'orange'}">${a.worst?'全公差範囲で機能要求を満足':(c.m!==2&&a.min<0?'干渉の可能性あり':'機能要求を外れる可能性あり')}</div>
+ </div>
+ <div class="block"><div class="spread"><h3>分散への寄与率</h3>${btn('stats','統計解析','','text')}</div>${bars()}<p class="small mt">${suggestion()}</p></div>
+ <div class="block">${kv(a.exact===null?'不良率（正規近似）':'理論不良率',pc(a.rate),'orange')}${btn('run','仮想量産を実行','factory','primary full mt','data-exec')}</div>`;
+}
+
+
+// Analysis and production panels
+function table(head,rows){
+ return `<div class="tablebox"><table><thead><tr>${head.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
+}
+const panel=(heading,body,action='')=>`<section class="card"><div class="spread wrap mb"><h3>${heading}</h3>${action}</div>${body}</section>`;
+const topTitle=(ico,t,sub,action='')=>`<div class="spread wrap intro"><div>${title(ico,t)}<p class="note">${sub}</p></div>${action}</div>`;
+const riskText=()=>a.exact===null?'正規近似':'厳密値';
+function chain(){
+ return `<div class="chain">${c.parts.map((p,i)=>btn('select:'+i,`<span>${p.a>0?'＋':'−'} ${p.id}</span><b>${fmt(p.v)}</b>`,'',sel===i?'on':'btn')).join('')}<div><span>＝ G</span><b class="${a.pass?'green':'bad'}">${fmt(a.g)}</b></div></div>`;
+}
+function analysisPanel(){
+ const ps=c.parts,st=c.m===2;
+ let out=topTitle('chart','公差解析',models[c.m].name+'　／　G = '+models[c.m].eq,`<div class="seg">${btn('range','ワーストケース','',tab==='range'?'on':'')}${btn('stats','統計解析','',tab==='stat'?'on':'')}</div>`);
+ if(tab==='range'){
+  out+=panel('寸法連鎖　(mm)',chain()+`<p class="note mt">${st?'共通基準面から上向きを正とします。正なら A＋B 側が高く、負なら C 側が高くなります。':'部品合計を内寸から引きます。負の値は干渉、0 は接触境界です。'}</p>`,btn('page:lab','組立実験','cube'));
+  out+=panel('公差範囲と機能要求',`<div class="metrics">${metric('最小'+gap(),fmt(a.min),classify(c,a.min)?'bad':'green')}${metric('基準'+gap(),fmt(a.nom))}${metric('最大'+gap(),fmt(a.max),classify(c,a.max)?'bad':'green')}${metric('積み上げ幅',fmt(a.max-a.min))}</div>
+  ${bounds()}<div class="row wrap mt note"><span class="green">■ 機能要求　${fmt(c.lsl)} ～ ${c.usl===null?'上限なし':MM(c.usl)}</span><span class="bad">■ 規格外</span><span>│ 現在値　${MM(a.g)}</span></div>
+  <p class="note mt">基準からの偏差は ${signed(a.min-a.nom)} ～ ${signed(a.max-a.nom)} mm です。${!st&&a.min<0?'最大 '+MM(-a.min)+' の干渉が起こり得ます。':''} 各寸法が規格内で、端点の組み合わせが可能と仮定しています。</p>`,pill(a.worst,'全域で合格','規格外の可能性'));
+  const lo=preset(c,'worst'),hi=preset(c,'best');
+  out+=panel('限界となる組み合わせ　(mm)',table(['部品','符号','単品下限','単品上限','G 最小時','G 最大時'],ps.map((p,i)=>[esc(p.name),p.a>0?'＋':'−',fmt(L(p)),fmt(U(p)),fmt(lo[i]),fmt(hi[i])]))+`<div class="row wrap mt">${btn('set:worst','最小条件を3Dで再現','valley','btn stretch')}${btn('set:best','最大条件を3Dで再現','peak','btn stretch')}</div>`);
+ }else{
+  out+=panel('独立な寸法の合成',`<div class="metrics">${metric('平均 μG',fmt(a.mean,5))}${metric('合成 σG',fmt(a.sigma,6),'cyan')}${metric('下側 μ − 3σ',fmt(a.mean-3*a.sigma))}${metric('上側 μ ＋ 3σ',fmt(a.mean+3*a.sigma))}</div>
+  <div class="formula wrap">μG = Σ aᵢμᵢ　　σG = √Σ aᵢ²σᵢ²</div>
+  <p class="note mt">各部品のばらつきは独立と仮定します。RSS で求めた標準偏差の 3 倍は分布の広がりの目安です。公差範囲内での端点はワーストケースで確認できます。</p>`);
+  out+=`<div class="split">${panel('組立不良率',kv('正規近似',pc(a.risk,5))+kv('一様・固定の厳密値',pc(a.exact,5))+kv('仮想量産',result?pc(result.s.rate,5):'未実行')+`<p class="note mt">正規近似は G を正規分布とみなした値です。厳密値は独立な一様・固定寸法の合成で数値的に安定な場合に表示します。</p>${btn('run','仮想量産を実行','factory','primary mt full','data-exec')}`)}
+  ${panel('分散への寄与率',bars(true)+'<p class="note mt">'+suggestion()+'</p>')}</div>`;
+  out+=panel('単品分布と合成への影響　(mm)',table(['部品','分布','中心 μ','実効 σ','平均へのずれ','寄与率'],ps.map((p,i)=>{
+   const r=a.rank.find(q=>q.i===i);return [esc(p.name),distNames[p.t],fmt(a.ds[i].mean,5),fmt(a.ds[i].sigma,6),signed(r.shift,5),a.sigma?pc(r.ratio):'—']
+  }))+`<p class="note mt">平均へのずれは符号を含む aᵢ(μᵢ−基準寸法) です。切断正規は切断後の平均と標準偏差を使用しています。</p>`);
+ }
+ return out;
+}
+function runControls(){
+ return `<div class="runline"><label><span>試行回数</span><select id="count">${NS.map(x=>opt(x,nf(x)+' 台',c.count)).join('')}</select></label>
+ ${num('seed','乱数シード',c.seed,'',0)}${job?btn('cancel','中止','stop','btn'):btn('run',result?'再実行':'仮想量産を実行','play','primary','data-exec')}</div>`;
+}
+function progress(){
+ return `<div id="progress" class="card"><div class="spread mb"><h3>仮想組立中</h3><span id="percent" class="cyan num">0%</span></div><progress id="pg" max="100" value="0"></progress></div>`;
+}
+function histogram(data,low,high,col=false){
+ let min=Infinity,max=-Infinity,mean=0;
+ for(let v of data){min=Math.min(min,v);max=Math.max(max,v);mean+=v/data.length}
+ const width=max-min,margin=width*.08||.02,l=min-margin,h=max+margin,w=h-l,n=width===0?1:col?28:46;
+ const edge=x=>clamp(Math.floor(n*(x-l)/w),0,n-1);
+ let good=new Array(n).fill(0),bad=new Array(n).fill(0);
+ for(let v of data)(v<low-EPS||high!==null&&v>high+EPS?bad:good)[edge(v)]++;
+ const maxN=Math.max(...good.map((x,i)=>x+bad[i]));
+ let svg='',ticks=col?2:4,labels=[],W=col?340:700,H=col?112:240,s=col?12:14,X=col?15:53,R=W-(col?15:35),y=col?9:24,b=H-29;
+ const x=v=>X+(v-l)*(R-X)/w,dh=(b-y)/maxN,dx=(R-X)/n;
+ function text(x,y,t,anchor='middle',color='#9fb2c9'){return `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${s}">${t}</text>`}
+ for(let j=0;j<=ticks;j++){
+  const v=Math.round(j*maxN/ticks),p=b-v*dh;
+  svg+=`<path d="M${X} ${p}H${R}" stroke="#324154" stroke-dasharray="3 4"/>`;
+  if(!col)svg+=text(X-7,p+4,nf(v),'end');
+  svg+=text(X+(R-X)*j/ticks,H-7,fmt(l+w*j/ticks,w<.01?5:3),j===0?'start':j===ticks?'end':'middle');
+ }
+ for(let i=0;i<n;i++){
+  const g=good[i],f=bad[i],bar=Math.max(1,dx-.95);
+  svg+=`<g><title>${fmt(l+i*w/n,5)} ～ ${fmt(l+(i+1)*w/n,5)} mm　規格内 ${g} / 規格外 ${f}</title>
+  <rect x="${X+i*dx}" y="${b-g*dh}" width="${bar}" height="${g*dh}" rx="1" fill="#36bddf"/><rect x="${X+i*dx}" y="${b-(g+f)*dh}" width="${bar}" height="${f*dh}" rx="1" fill="#ff6f81"/></g>`;
+ }
+ for(let [v,lab,color] of [[low,'下限','#fa9b70'],[high,'上限','#fa9b70'],[mean,'μ','#85f3c3']]){
+  if(v===null)continue;
+  if(v<l||v>h){labels.push(lab+' '+fmt(v)+'（図外）');continue}
+  svg+=`<path d="M${x(v)} ${y}V${b}" stroke="${color}" stroke-width="1.8" stroke-dasharray="5 3"/>`;
+  if(!col)svg+=text(x(v),16,lab,'middle',color);
+ }
+ return `<div class="plot ${col?'mini':''}"><svg role="img" aria-label="ヒストグラム。横軸 mm、縦軸 度数" viewBox="0 0 ${W} ${H}">${svg}</svg></div>${labels.length?'<div class="small">'+labels.join('　')+'</div>':''}`;
+}
+function production(){
+ let out=topTitle('factory','仮想量産','各部品を独立に抽出して組み立て、機能要求で合否を判定します。',btn('setDist','分布を設定','curve'));
+ out+=panel('量産条件',runControls()+`<div class="small mt">${c.parts.map(p=>p.id+'　'+distNames[p.t]).join('　／　')}</div>`);
+ if(job)return out+progress();
+ if(!result)return out+panel('量産前の予測',`<div class="metrics">${metric('平均 '+gap(),MM(a.mean))}${metric('合成 σ',fmt(a.sigma,6))}${metric('不良率・'+riskText(),pc(a.rate,4),'orange')}${metric('予測不良台数','約 '+nf(Math.round(c.count*a.rate)))}</div>
+ <p class="note mt">試行回数とシードを指定し「仮想量産を実行」を押すと、生成した全台の寸法分布と合否の内訳を確認できます。</p>`);
+ const s=result.s;
+ out+=panel('仮想量産の結果',`<div class="metrics">${metric('組立台数',nf(s.n))}${metric('合格台数',nf(s.bins[0]),'green')}${metric('不合格台数',nf(s.bad),'bad')}${metric('仮想不良率',pc(s.rate,3),'orange')}</div>
+ <div class="ratio"><div style="width:${s.bins[0]/s.n*100}%"></div></div><div class="spread small"><span class="green">合格 ${pc(1-s.rate,3)}</span><span class="bad">不合格 ${pc(s.rate,3)}</span></div>
+ <p class="note mt">不良率の 95% 信頼区間（Wilson 法）　${pc(s.ci[0],3)} ～ ${pc(s.ci[1],3)}。${s.bad?'':'不良 0 件でも、真の発生確率が 0 とは限りません。'}</p>`,btn('csv','CSV 出力','file'));
+ out+=panel(gap()+'の分布　(mm)',`<div class="row wrap small mb"><span class="cyan">■ 規格内</span><span class="bad">■ 規格外</span><span class="orange">┊ 規格限界</span><span class="green">┊ 平均</span><span>縦軸　台数</span></div>`+histogram(result.data,c.lsl,c.usl)+`<div class="metrics mt">${metric('観測平均',fmt(s.avg,5))}${metric('標準偏差',fmt(s.sigma,6))}${metric('観測最小',fmt(s.min,5))}${metric('観測最大',fmt(s.max,5))}</div>`);
+ out+=`<div class="split">${panel('不良の内訳',s.bins.map((num,i)=>i&&reasons(c)[i]?kv(reasons(c)[i],nf(num)+' 台',num?'bad':''):'').join('')+'<hr>'+kv('公差外の単品',nf(sum(s.out))+' 個')+'<p class="small mt">組立不良は重複なく集計します。公差外の単品も組み立て、別に集計します。</p>')}
+ ${panel('工程能力指標（仮想参考値）',Object.entries(s.cap).map(([key,v])=>kv(key,v===null?'算出不可':fmt(v,4))).join('')+kv('観測不良率',pc(s.rate,3))+'<p class="small mt">全試行の標準偏差を使用。非正規分布では能力指数と裾の確率が対応しない場合があります。実工程の安定性・能力の保証には使えません。</p>')}</div>`;
+ out+=panel('単品の寸法分布　(mm)',`<div class="split">${result.cols.map((col,i)=>`<div><div class="spread"><h4>${esc(c.parts[i].name)}</h4><span class="small">公差外　${s.out[i]} 個</span></div>${histogram(col,L(c.parts[i]),U(c.parts[i]),true)}</div>`).join('')}</div>`);
+ const find=result.data.findIndex(v=>!!classify(c,v));
+ out+=panel('1 台の寸法を取り出す',`<div class="row wrap"><input type="number" id="trial" aria-label="試行番号" style="width:120px" min="1" max="${s.n}" value="${find<0?1:find+1}">${btn('inspect','3Dで確認','cube')}${btn('snapshot','改善前として保存','save')}</div><div class="small mt">${find<0?'最初の製品を選択しています。':'最初の不合格品を選択しています。'} 番号は 1 ～ ${nf(s.n)} です。</div>`);
+ return out;
+}
+function cancel(){if(job){job.aborted=true;job=null}}
+function run(pair=false){
+ if(errors)return toast(errors);cancel();
+ if(pair&&!basePlan)return toast('改善前の条件を先に保存してください。');
+ const config=clone(c),old=pair?clone(basePlan.c):null;
+ if(old){old.count=c.count;old.seed=c.seed}
+ const list=(old?[old,config]:[config]).map(factory),state=job={aborted:false,pair};
+ result=null;page=pair?'compare':'factory';refresh(true);let i=0,total=0;
+ function chunk(){
+  if(state.aborted||job!==state)return;
+  const start=performance.now();
+  do{
+   let done=list[i].advance(500);total=i*config.count+done;
+   if(done>=config.count)i++;
+  }while(i<list.length&&performance.now()-start<8);
+  let v=Math.floor(100*total/(config.count*list.length));if($('pg')){$('pg').value=v;$('percent').textContent=v+'%'}
+  if(i===list.length){
+   result=list[list.length-1].finish();if(old){basePlan={c:old,s:list[0].finish().s}}
+   job=null;refresh();toast(nf(config.count)+' 台の仮想量産が完了しました。');
+  }else setTimeout(chunk,0);
+ }
+ requestAnimationFrame(()=>setTimeout(chunk,25));
+}
+
+
+function compare(){
+ let p=current();
+ let out=topTitle('compare','改善比較','同じシードと台数で改善前後を再計算します。',btn('snapshot',basePlan?'改善前を更新':'改善前として保存','save','btn','data-exec'));
+ out+=panel('公差配分の見直し',`<div class="split"><div>${bars(true)}<p class="note mt">${suggestion()}</p></div>
+ <div class="stack"><label><span>調整する部品</span><select id="improvePart">${c.parts.map((p,i)=>opt(i,p.name,sel)).join('')}</select></label>
+ <div class="row wrap">${btn('tight','幅を 20% 縮小','','btn stretch',W(p)?'':'disabled')}${btn('loose','幅を 20% 拡大','','btn stretch',W(p)?'':'disabled')}</div>
+ <div class="row wrap">${btn('adjust','寸法を編集','sliders','btn stretch')}${btn('center','中心を補正','','btn stretch',p.t==='uniform'?'disabled':'')}</div>
+ <p class="small">偏差の中点を保って幅を変更します。分布中心の補正先は公差域の中点です。正規分布の σ は別に調整します。</p></div></div>`);
+ if(!basePlan)return out+panel('比較の始め方','<p class="note">現在の条件を改善前として保存し、公差や基準寸法を変更してください。共通の乱数を使って2つの条件を比較できます。</p>');
+ const prev=basePlan.c,b=analyze(prev),match=basePlan.s&&result&&basePlan.s.n===c.count&&basePlan.s.seed===c.seed;
+ out+=panel('比較条件',runControls().replace('data-act="run"','data-act="pair"').replace(result?'再実行':'仮想量産を実行','前後を再計算'),btn('restore','改善前に戻す','reset','text'));
+ if(job)return out+progress();
+ const row=(name,x,y,formatter=fmt)=>[name,formatter(x),formatter(y),x===null||y===null?'—':signed(y-x,4)];
+ let rows=[row('基準'+gap(),b.nom,a.nom),row('最小'+gap(),b.min,a.min),row('最大'+gap(),b.max,a.max),['最悪条件',b.worst?'合格':'不合格',a.worst?'合格':'不合格','—'],row('合成 σ',b.sigma,a.sigma,x=>fmt(x,6)),
+ ['推定不良率',pc(b.rate,4),pc(a.rate,4),signed(100*(a.rate-b.rate),3)+' pt'],['推定方法',b.exact===null?'正規近似':'厳密値',riskText(),'—'],
+ ['仮想不良率',match?pc(basePlan.s.rate,4):'—',match?pc(result.s.rate,4):'—',match?signed((result.s.rate-basePlan.s.rate)*100,3)+' pt':'未比較'],
+ ['仮想不良数',match?nf(basePlan.s.bad):'—',match?nf(result.s.bad):'—',match?result.s.bad-basePlan.s.bad:'—'],
+ row('相対コスト指数',b.cost,a.cost)];
+ out+=panel('改善結果　(mm)',table(['指標','改善前','改善後','差'],rows)+`<p class="note mt">${match?'シード '+c.seed+'、各 '+nf(c.count)+' 台で比較しました。':'「前後を再計算」で仮想量産の比較を更新します。'} pt はパーセントポイントです。</p>`);
+ out+=panel('相対コストと公差管理の厳しさ',table(['部品','公差幅・前','公差幅・後','指数・前','指数・後','管理条件'],c.parts.map((p,i)=>[esc(p.name),fmt(W(prev.parts[i]),4),fmt(W(p),4),fmt(b.costs[i]),fmt(a.costs[i]),near(W(p),W(prev.parts[i]))?'幅は同じ':W(p)<W(prev.parts[i])?'厳格化':'緩和']))+`<p class="note mt">基準指数 ×（基準公差幅 ÷ 現在の公差幅）<sup>感度</sup> の合計。固定寸法と公差幅 0 は除外します。対象部品が変わる場合は合計を単純比較できません。加工費や購入費を示す数値ではありません。</p>`,btn('cost','指数を設定','sliders','text'));
+ return out;
+}
+const cases=[
+ {title:'全単品合格でも入らない',goal:'最小すきまを 0 mm 以上にする',hint:'ケース最小寸法と部品合計の最大値を比べます。',why:'部品4個で最大 0.400 mm 長くなります。ケース内寸を 0.200 mm 広げる、合計の上側偏差を減らすなどの方法を比較しましょう。',test:()=>a.min>=-EPS},
+ {title:'特定の部品だけがばらつく',goal:'合成 σ を 0.100 mm 以下にする',hint:'分散への寄与率を順位順に見てください。',why:'B の偏差は ±0.240 mm です。B を ±0.090 mm に絞るか、複数部品に管理幅を配分する案があります。',test:()=>a.sigma<=.1+EPS},
+ {title:'分布中心の偏り',goal:'平均すきまを 0.180 ～ 0.220 mm に戻す',hint:'各部品の分布中心と切断後の平均を比べましょう。',why:'A と D が上限側に偏ると、すきまが減ります。中心補正と基準寸法変更の両方を試し、単品分布の変化も確認します。',test:()=>a.mean>=.18-EPS&&a.mean<=.22+EPS},
+ {title:'干渉対策後のがたつき',goal:'すきまを全域で 0.020 ～ 0.340 mm に収める',hint:'スペーサ B を厚くすると、すきまはどちらに動きますか。',why:'B を 9.870 mm にすると、最悪値の範囲は 0.030 ～ 0.330 mm です。公差幅を狭めた上で中心を移す方法もあります。',test:()=>a.min>=.02-EPS&&a.max<=.34+EPS},
+ {title:'品質と管理負担の両立',goal:'不良率 1% 未満・相対指数 4.5 以下',hint:'公差幅を一律に狭める前に平均すきまを見直しましょう。',why:'初期条件で D を 24.700 mm に変更すると、理論不良率は約 0.2604% です。上限要求も検討し、コスト指数の仮定が妥当か考えてください。',test:()=>!!result&&result.s.n>=10000&&result.s.rate<.01&&a.cost<=4.5&&a.costs.filter(x=>x!==null).length===4&&near(c.lsl,0)}
+];
+function caseConfig(i){
+ const g=model(i===3?1:0),ps=g.parts;
+ if(i===0)preset(g,'max').forEach((v,j)=>ps[j].v=v);
+ if(i===1)ps.slice(1).forEach((p,j)=>{const h=j===1?.24:.06;p.lo=-h;p.hi=h;p.cw=2*h;p.v+=.94*h});
+ if(i===2)for(let p of [ps[1],ps[4]])Object.assign(p,{mu:p.n+.09,v:p.n+.085,sd:.026,t:'trunc'});
+ if(i===3){g.lsl=.02;g.usl=.34;Object.assign(ps[2],{n:9.65,mu:9.65,v:9.65})}
+ return g;
+}
+function tasks(){
+ return topTitle('target','原因究明','課題を選ぶと、測定例と量産条件が読み込まれます。')+
+ `<div class="split">${cases.map((q,i)=>panel(q.title,`<p class="note mb">${q.goal}${i===4?'（1万台以上、対象4部品）':''}</p><div class="row wrap">${btn('task:'+i,task===i?'最初からやり直す':'課題を開始','play','btn')}${task===i?btn('hint','ヒント・解説','book','text'):''}</div>`,task===i?pill(q.test(),'目標達成','挑戦中'):'')).join('')}</div>`;
+}
+function content(){
+ return page==='analysis'?analysisPanel():page==='factory'?production():page==='compare'?compare():tasks();
+}
+function detail(keep=false,partial=false){
+ const el=$('detail'),old=el.scrollTop;
+ if(partial&&$('in-seed')===document.activeElement&&['compare','factory'].includes(page)){
+  const inp=$('in-seed'),pos=inp.selectionStart;
+  el.innerHTML=content();let field=$('in-seed');field.value=inp.value;field.focus({preventScroll:true});field.setSelectionRange(pos,pos);
+ }else el.innerHTML=content();
+ el.scrollTop=keep?old:0;
+}
+function refresh(top=false){
+ const lab=page==='lab';header();$('layout').classList.toggle('more',!lab);
+ $('workspace').hidden=$('live').hidden=!lab;$('detail').hidden=lab;
+ if(lab){fixScale();updateViewTools();presets();live();draw()}else detail(!top);
+ if(top&&innerWidth<=820)window.scrollTo(0,0);
+}
+
+
+// Local persistence and transfer. Stored statistics are informational only.
+// On import recalculate all derived values so a stale or edited result is never trusted.
+const STORAGE_KEY='tolerance-lab/1.0',FORMAT='TOLERANCE-LAB-3D';
+function pack(name){
+ return {app:FORMAT,version:VERSION,name,date:new Date().toISOString(),config:c,analysis:{g:a.g,total:a.total,nom:a.nom,min:a.min,max:a.max,worst:a.worst,mean:a.mean,sigma:a.sigma,normalEstimate:a.risk,uniformExact:a.exact,cost:a.cost,rank:a.rank},production:result?.s??null,baseline:basePlan};
+}
+function cleanConfig(data){
+ const error=validate(data);if(error)throw Error(error);
+ const clean=model(data.m);
+ for(const key of ['lsl','usl','count','seed'])clean[key]=data[key];
+ clean.parts.forEach((p,i)=>{for(const k of Object.keys(p))p[k]=data.parts[i][k]});
+ return clean;
+}
+function verifyRecord(item){
+ if(!item||item.app!==FORMAT||item.version!==VERSION)throw Error('TOLERANCE LAB 3D V1.0 の設定 JSON を選択してください。');
+ const cfg=cleanConfig(item.config),b=item.baseline?cleanConfig(item.baseline.c):null;
+ if(b&&b.m!==cfg.m)throw Error('比較対象のモデルが一致しません。');
+ return {cfg,b,ran:!!item.production,pair:!!item.baseline?.s&&!!b};
+}
+function restoreFile(item){
+ const {cfg,b,ran,pair}=verifyRecord(item);
+ loadConfig(cfg,{index:cfg.m===2?0:1});
+ if(b)basePlan={c:b,s:null};
+ $('modal').close();
+ if(ran&&pair&&cfg.count===b.count&&cfg.seed===b.seed)run(true);
+ else if(ran)run();
+ else toast('設定を読み込み、解析結果を再計算しました。');
+}
+function getList(){
+ const rows=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+ if(!Array.isArray(rows)||!rows.every(r=>r&&typeof r.name==='string'&&typeof r.date==='string'))throw Error('保存形式が不正です。');
+ return rows;
+}
+function dataDialog(message=''){
+ let items=[],readable=true;
+ try{items=getList()}catch{readable=false}
+ const list=items.map((it,i)=>`<div class="saved spread"><div><b>${esc(it.name)}</b><p class="small">${esc(new Date(it.date).toLocaleString('ja-JP'))}</p></div><div class="row">${btn('openLocal:'+i,'読み込み','folder')}${btn('removeLocal:'+i,'削除','','danger')}</div></div>`).join('');
+ modal('データ管理',`<h3>条件の保存</h3><div class="row mt"><input id="recordName" aria-label="保存名" maxlength="60" value="${models[c.m].name} ${items.length+1}">${btn('snapshotSave','保存','save','primary',readable?'':'disabled')}</div>
+ <p class="small mt">このブラウザに保存します。端末の変更やブラウザデータの消去に備えて、設定 JSON を保管してください。</p>
+ <p id="storageStatus" role="status" class="${!readable?'orange':'cyan'} note mt">${esc(!readable?'ブラウザ内の保存を利用できません。設定 JSON は利用できます。':message)}</p>
+ <h3 class="mt2 mb">ファイル入出力</h3><div class="row wrap">${btn('json','設定 JSON 出力','file')}${btn('import','JSON 読み込み','folder')}${btn('csv','解析結果 CSV','chart')}</div>
+ <p class="small mt">JSON は設定と解析結果を保存します。読み込み時に解析・実施済みの仮想量産を再計算します。CSV には量産実行後に結果サマリーが付きます。</p>
+ <h3 class="mt2 mb">保存条件一覧</h3>${list||'<p class="note">保存した条件はありません。</p>'}`);
+}
+function storageError(msg){if($('storageStatus')){$('storageStatus').className='bad note mt';$('storageStatus').textContent=msg}else toast(msg)}
+function saveLocal(){
+ let name=$('recordName').value.trim();if(!name)return storageError('保存名を入力してください。');
+ try{
+  const list=getList();list.unshift(pack(name));localStorage.setItem(STORAGE_KEY,JSON.stringify(list));dataDialog('「'+name+'」を保存しました。');
+ }catch{storageError('容量不足または保存制限のため書き込めません。設定 JSON を出力してください。')}
+}
+function readLocal(i){try{restoreFile(getList()[i])}catch(e){storageError('読み込みに失敗しました。'+e.message)}}
+function removeLocal(i){
+ try{const list=getList();if(!list[i]||!confirm('保存した「'+list[i].name+'」を削除しますか？'))return;
+ list.splice(i,1);localStorage.setItem(STORAGE_KEY,JSON.stringify(list));dataDialog('削除しました。')}catch{storageError('削除できませんでした。')}
+}
+function download(data,type,name){
+ const url=URL.createObjectURL(new Blob([data],{type})),link=document.createElement('a');
+ link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+}
+function exportJSON(){download(JSON.stringify(pack($('recordName')?.value?.trim()||models[c.m].name),null,2),'application/json','TOLERANCE-M'+(c.m+1)+'-V1.0.json')}
+async function importData(t){
+ let f=t.files[0];if(!f)return;
+ try{
+  if(f.size>1000000)throw Error('設定ファイルの上限は 1 MB です。');
+  const data=JSON.parse(await f.text());restoreFile(data);
+ }catch(e){storageError(e instanceof SyntaxError?'JSON の構文を確認してください。':e.message)}
+ finally{t.value=''}
+}
+function csvCell(v){
+ if(v===null||v===undefined)return '';
+ if(typeof v==='number')return String(v);
+ let s=String(v);if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+function makeCSV(){
+ const rows=[['TOLERANCE LAB 3D',VERSION],['モデル',models[c.m].name],['寸法単位','mm'],['機能下限',c.lsl],['機能上限',c.usl??'なし'],['指標','値'],
+ ['組立判定',reasons(c)[classify(c,a.g)]],['幾何状態',geometry(c,a.g)],[totalName(),a.total],['現在の'+gap(),a.g],['基準値',a.nom],['最小値',a.min],['最大値',a.max],['最悪条件',a.worst?'合格':'不合格'],['積み上げ幅',a.max-a.min],['平均',a.mean],['合成標準偏差',a.sigma],['不良率（正規近似）',a.risk],['不良率（一様合成）',a.exact],['相対コスト指数',a.cost],['試行設定',c.count],['シード',c.seed],[],
+ ['記号','部品','符号','基準寸法','下限偏差','上限偏差','実測値','分布','設定中心','設定σ','実効平均','実効σ','分散寄与率','相対指数','公差外単品数']];
+ c.parts.forEach((p,i)=>rows.push([p.id,p.name,p.a,p.n,p.lo,p.hi,p.v,distNames[p.t],p.t==='uniform'?null:p.mu,['trunc','normal'].includes(p.t)?p.sd:null,a.ds[i].mean,a.ds[i].sigma,a.sigma?a.rank.find(r=>r.i===i).ratio:null,a.costs[i],result?.s.out[i]]));
+ function summary(s,head){
+  if(!s)return;
+  rows.push([],[head,'割合は 0～1'],['組立台数',s.n],['シード',s.seed],['合格台数',s.bins[0]],['不合格台数',s.bad],['不良率',s.rate],['95%区間下限',s.ci[0]],['95%区間上限',s.ci[1]],['平均',s.avg],['標準偏差',s.sigma],['観測最小',s.min],['観測最大',s.max],['公差外単品数',sum(s.out)]);
+  s.bins.forEach((n,i)=>{if(i&&reasons(c)[i])rows.push([reasons(c)[i],n])});for(const [name,x] of Object.entries(s.cap))rows.push([name,x??'算出不可']);
+ }
+ summary(result?.s,'仮想量産結果');summary(basePlan?.s,'改善前の仮想量産結果');
+ return '\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+}
+function exportCSV(){download(makeCSV(),'text/csv;charset=utf-8','TOLERANCE-M'+(c.m+1)+'-analysis.csv')}
+
+// Educational diagrams. The first five charts reflect the current configuration.
+const lessons=[
+ ['基準寸法','図面で寸法の起点として定めた値です。今回選んだ部品の基準寸法を変えると、偏差を維持したまま実測値と分布中心が同じ量だけ移動します。','lab'],
+ ['寸法公差','許される寸法の最大値から最小値を引いた幅です。25 ±0.100 mm なら許容範囲は 24.900 ～ 25.100 mm、公差幅は 0.200 mm です。','lab'],
+ ['上限偏差と下限偏差','偏差は基準寸法からの差です。下限偏差と上限偏差がどちらも正、またはどちらも負になる図面もあります。一様分布の中心は両端の中点です。','lab'],
+ ['すきま・干渉・段差','すきま G が負なら、その絶対値が干渉量です。G が正でも、最小すきまを満たさなければ機能不合格です。段差では符号が面の高低を表し、上下限で判定します。','lab'],
+ ['寸法連鎖','複数の寸法を符号付きでつないで、求めたい寸法に変換します。G を増やす寸法を正、減らす寸法を負とします。','range'],
+ ['公差積み上げ','単品ごとの小さな差が同じ方向に重なると、全体の差は大きくなります。直列モデルでは部品4個がそれぞれ 0.100 mm 長いだけで、合計は 0.400 mm 増えます。','range'],
+ ['ワーストケース法','G を最小にするときは、正の項に下限、負の項に上限を選びます。最大では反対です。すべての寸法が規格内で、各端点を組み合わせられる場合の範囲です。発生頻度はわかりません。','range'],
+ ['RSS 法','独立な寸法では符号にかかわらず分散が加算されます。合成標準偏差はその合計の平方根です。相関がある場合には共分散の項が必要です。平均 ±3σ の外にも値が生じ得ます。','stats'],
+ ['正規分布','中心付近の寸法が多く、両端に裾が続く分布です。正規分布で ±3σ に入る確率は約 99.73%。中心がずれると、同じ σ でも規格外の割合は変わります。対称公差と 3σ の対応は選択できる仮定です。','stats'],
+ ['一様分布と切断正規分布','一様分布では区間内の密度が一定で、標準偏差は公差幅 ÷ √12 です。切断正規は正規分布を指定した範囲内に限って、全確率が 1 になるように調整します。切断後の平均・分散を合成に使用します。','stats'],
+ ['モンテカルロ法','寸法を分布に従って抽出し、組み立てと判定を繰り返します。不良台数 ÷ 試行台数が観測不良率です。別のシードで試すと標本の変動がわかります。区間推定も併せて読みましょう。','factory'],
+ ['工程能力指標','Cp は規格幅 ÷ 6σ。Cpk は平均から両側規格までの近い方の距離を 3σ で割ります。下限だけなら Cpl = (μ − LSL) ÷ 3σ です。量産画面では仮想母集団全体の σ を使います。工程の安定性や正規性は別途確認が必要です。','factory'],
+ ['公差配分','分散への寄与率は aᵢ²σᵢ² ÷ Σaⱼ²σⱼ² です。大きな項に注目し、平均の偏りや加工負担も合わせて確認します。正規分布では図面の公差だけを絞っても工程の σ は変わりません。','compare'],
+ ['設計基準面','寸法を測る起点をそろえます。段差モデルでは台の上面を 0 とし、左の積み上げ高さ A＋B から、右の高さ C を引きます。','lab'],
+ ['測定誤差と再現性','同じ対象を同じ条件で繰り返し測った散らばりと、測定者や装置を替えた際の差を分けて調べます。観測された分散がすべて部品のばらつきとは限りません。','stats'],
+ ['幾何公差との違い','同じ厚さでも傾きや反りがあれば接触の仕方が変わります。平面度、平行度、位置度などは、この一次元モデルの計算には含まれません。','lab'],
+ ['精度と製造コスト','公差幅を狭くした場合の管理負担を仮の指数で比較します。感度 1、基準指数 1 で幅を半分にすると指数は 2 です。実際の費用には設備、加工法や検査条件が影響します。','compare'],
+ ['公差解析の限界','寸法だけを一次元で合成しています。温度、弾性変形、測定誤差、組立順序、接触姿勢、寸法間の相関や工程の経時変化は扱いません。実際の設計では必要な検証を別途行ってください。','range']
+];
+function illustration(j){
+ const t=(x,y,s,col='#bdccdf',size=13)=>`<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" fill="${col}">${esc(s)}</text>`;
+ const path=(d,col='#49d4ee',sw=2,dash='')=>`<path d="${d}" stroke="${col}" stroke-width="${sw}" fill="none" stroke-dasharray="${dash}"/>`;
+ const rect=(x,y,w,h,col='#284964')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" rx="2"/>`;
+ let p=current(),cyan='#4ee3ff',mint='#59e4ae',orange='#ffae66',r='';
+ if(j<3){
+  let lo=Math.min(p.n,L(p)),w=Math.max(p.n,U(p))-lo;
+  const x=v=>w?55+270*(v-lo)/w:190,n=x(p.n);
+  r+=rect(x(L(p)),46,Math.max(2,x(U(p))-x(L(p))),16,'#0f768f')+path('M28 54H352','#56809c',1)+path('M'+n+' 29V76',mint);
+  r+=t(190,21,p.id+'　基準 '+MM(p.n),mint)+t(84,98,j===2?'下限偏差 '+signed(p.lo):'下限 '+fmt(L(p)))+t(296,98,j===2?'上限偏差 '+signed(p.hi):'上限 '+fmt(U(p)));
+ }else if(j===3||j===6){
+  const min=Math.min(a.min,c.lsl,a.g),max=Math.max(a.max,c.usl??a.max,a.g),x=v=>max>min?50+280*(v-min)/(max-min):190;
+  r=rect(50,46,280,17,'#833b4b')+rect(x(c.lsl),46,Math.max(1,x(c.usl??max)-x(c.lsl)),17,'#20896d')+path('M'+x(a.g)+' 34v40','#fff',3)+t(190,22,'G = '+MM(a.g),cyan)+t(64,96,fmt(min))+t(316,96,fmt(max));
+ }else if(j===4||j===5||j===7||j===12){
+  c.parts.forEach((p,i)=>{
+   const x=24+335*i/c.parts.length,rk=a.rank.find(r=>r.i===i),value=j===4?p.a*p.v:j===5?W(p):rk.ratio*100;
+   const height=j<7?28:Math.min(48,48*rk.ratio);
+   r+=rect(x,70-height,335/c.parts.length-9,height,sel===i?'#13adc9':'#42668a')+t(x+167/c.parts.length-4,88,p.id)+t(x+167/c.parts.length-4,28,j===4?signed(value,2):j===5?fmt(value):fmt(value,1)+'%',cyan,12);
+  });
+  r+=t(190,108,j===4?'符号付き寸法 (mm)':j===5?'単品公差幅 (mm)':'分散寄与率');
+ }else if([8,9,11].includes(j)){
+  r+=path('M25 86H355','#53677e',1);
+  let curve='';for(let x=-150;x<=150;x+=2){if(j===9&&Math.abs(x)>80)continue;curve+=(curve?' L':'M')+(190+x)+' '+(86-67*Math.exp(-.5*(x/46)**2))}
+  r+=path(curve,cyan,2.5)+path('M110 15V87M270 15V87',orange,1.4,'4 3');
+  if(j===9)r+=path('M110 86V46H270V86',mint,2);
+  r+=t(110,105,j===8?'−σ の側':'下限')+t(190,105,j===9?'切断範囲':'平均')+t(270,105,j===8?'＋σ の側':'上限');
+ }else if(j===10){
+  ['寸法抽出','組立','合否判定'].forEach((v,i)=>{r+=rect(14+i*123,24,104,47)+t(66+i*123,53,v,cyan)});r+=path('M118 47h19M241 47h19M312 71v19H66V71',mint,1.4)+t(190,107,'シード '+c.seed+' で '+nf(c.count)+' 回');
+ }else if(j===13){
+  r+=rect(75,56,96,34)+rect(75,22,96,32,'#316a86')+rect(200,31,96,59)+path('M25 90H355',cyan,3)+path('M175 22H311M299 31h12M307 22v9',mint)+t(123,77,'A')+t(123,43,'B')+t(248,66,'C')+t(190,108,'共通基準面');
+ }else if(j===14){
+  r+=path('M50 48H330M50 76H330','#52708d',1)+path('M190 24V90',orange,1.5,'3 4')+t(190,15,'基準値',orange);
+  [0,1].forEach((v,i)=>{for(let j=0;j<6;j++)r+=rect(158+v*52+14*Math.sin(j*2)+5*j,44+28*i,6,8,cyan)});r+=t(32,52,'人 A')+t(32,80,'人 B');
+ }else if(j===16){
+  r+=path('M46 10V88H350','#768fa8',1)+path('M55 15Q78 83 336 84',cyan,3)+t(237,32,'幅を狭めると相対指数が上昇')+t(205,105,'公差幅');
+ }else{
+  r+=rect(28,74,143,11)+rect(208,74,143,11)+path('M31 55H168V73H31Z M211 50L348 62V74L211 62Z',cyan)+t(100,104,'寸法のみ')+t(278,104,'傾きがある例')+t(190,25,j===15?'形状・姿勢は別の評価項目':'実物に影響する要因の例');
+ }
+ return `<svg class="lesson" role="img" aria-label="${lessons[j][0]}の説明図" viewBox="0 0 380 118">${r}</svg>`;
+}
+function guide(){
+ modal('技術図鑑',`<p class="note mb">${models[c.m].name}　選択中の部品 ${current().id} を使った図と、考え方を示す模式図です。</p>`+lessons.map(([name,text,link],i)=>`<details class="outlined"><summary>${name}</summary><div class="detailsbody">${illustration(i)}${text}<div class="mt">${btn('lesson:'+link,({lab:'組立実験',range:'ワーストケース',stats:'統計解析',factory:'仮想量産',compare:'改善比較'})[link]+'を開く','book')}</div></div></details>`).join(''));
+}
+function help(){
+ modal('使い方',`<h3 class="cyan">すべての部品が合格品なのに、なぜ組み立てられないのか？</h3>
+ <ol class="help"><li>モデル 01 の「すべて最大」を押すと、4個の部品の合計が内寸を 0.200 mm 超えます。倍率欄で干渉区間を強調できます。</li>
+ <li>部品を選び、実測寸法を動かします。これは 1 台の組立実験です。実測値と分布設定は独立しています。基準寸法を変えると、実測値と分布中心も同じ量だけ移動します。</li>
+ <li>「公差解析」で限界の組み合わせと統計的な広がりを比較します。「仮想量産」では選んだ分布から寸法を抽出して組み立てます。</li>
+ <li>「改善比較」で現在の条件を保存し、公差や基準寸法を調整して「前後を再計算」を押します。モデル変更や初期化で作業中の比較は解除されます。残す場合は「データ」で保存してください。</li></ol>
+ <h3 class="mt2 mb">3D の操作</h3>
+ <p class="note">ドラッグで回転、ホイール・ピンチで拡大縮小。2本指、Shift＋ドラッグ、または平行移動ツールで移動できます。透過は選択した部品、目のアイコンは各部品の表示を変えます。視点リセットで元の位置へ戻ります。</p>
+ <p class="note mt">実寸比は寸法連鎖方向の比率です。幅・穴・面取り・補助軸と分解動作は理解のための模式表現です。画面は実物大ではありません。強調表示は差だけを拡大します。段差の正方向は基準面から上向きです。</p>
+ <h3 class="mt2 mb">適用範囲</h3>
+ <p class="note">教育用の一次元解析です。三次元接触・衝突、形状誤差、変形は計算しません。実際の設計判断、製品保証、安全性評価を代替しません。仮想量産の指標や相対コストは実工程のデータではありません。</p>
+ <p class="small mt">TOLERANCE LAB 3D V${VERSION}　外部ライブラリ不使用</p>`);
+}
+
+// Editing, navigation and interaction
+function showError(t){
+ errors=t;$('error').textContent=t?t+'　計算を停止中です。入力を直すか初期条件に戻してください。':'';
+ $('error').hidden=!t;document.body.classList.toggle('invalid',!!t);
+}
+function accept(next,change=true){
+ let err=validate(next);if(err){showError(err);return false}
+ if(change){result=null;cancel()}
+ showError('');c=clone(next);a=analyze(c);return true;
+}
+function loadConfig(config,{index=0,keep=false,mode='lab',which=-1}={}){
+ if(validate(config))throw Error(validate(config));
+ draft=clone(config);accept(draft);sel=index;task=which;
+ if(!keep)basePlan=null;
+ openSections.clear();clearView();page=mode;tab='range';manualSeed=1;
+ editor();refresh(true);$('editor').scrollTop=0;
+}
+function choose(i){
+ if(errors)return toast(errors);
+ sel=+i;editor();if(page==='lab'){updateViewTools();live();draw()}else detail(true);
+}
+function change(fn,affects=true){
+ if(errors)return toast(errors);
+ let d=clone(c);fn(d,d.parts[sel]);let err=validate(d);
+ if(err)return toast(err);
+ draft=d;accept(d,affects);editor();refresh();
+}
+function delta(p,x){
+ const delta=x-p.n;p.mu+=delta;p.v+=delta;p.n=x;
+}
+function go(to){
+ if(errors)return toast(errors);
+ if(job&&page!==to)cancel();
+ if(to!=='lab'){V.spin=false;V.anim=null;V.explode=0}
+ page=to;refresh(true);
+}
+function editAt(section){
+ if(section){openSections.add(section);editor()}
+ let item=section?document.querySelector('[data-section="'+section+'"]'):$('in-n');
+ item.scrollIntoView({behavior:'smooth',block:'center'});
+ if(!section)item.focus({preventScroll:true});
+}
+function parse(raw){
+ raw=raw.trim().replace(/−/g,'-');
+ if(!/^[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:e[+-]?[0-9]+)?$/i.test(raw))return NaN;
+ return Number(raw);
+}
+function inputEvent(e){
+ const t=e.target,k=t.dataset.num,p=draft.parts[sel];
+ if(t.id==='slider'){
+  if(errors)return;
+  const ratio=Number(t.value)/1000;p.v=L(p)+W(p)*ratio;t.style.setProperty('--level',ratio*100+'%');
+ }else if(t.id==='partName')p.name=t.value;
+ else if(k){
+  let v=k==='usl'&&c.m!==2&&t.value.trim()===''?null:parse(t.value);
+  if(['seed','lsl','usl'].includes(k))draft[k]=v;
+  else if(k==='n'){
+   if(Number.isFinite(v)){p.n=v;p.mu=current().mu+(v-current().n);p.v=current().v+(v-current().n)}
+   else p.n=NaN;
+  }else p[k]=v;
+ }else return;
+ if(job&&k!=='v'&&t.id!=='slider')cancel();
+ const success=accept(draft,!(k==='v'||t.id==='slider'||t.id==='partName'));
+ t.classList.toggle('invalid',!success);
+ if(!success)return;
+ document.querySelectorAll('input.invalid').forEach(n=>n.classList.remove('invalid'));
+ editUpdates();
+ if(page==='lab'){if(fixScale())updateViewTools();presets();live();draw()}else detail(true,true);
+}
+function changed(e){
+ const t=e.target;
+ if(t.id==='file'){importData(t);return}
+ if(t.id==='model'){loadConfig(model(+t.value),{index:+t.value===2?0:1});return}
+ if(errors){if(t.id==='distribution')t.value=current().t;return}
+ switch(t.id){
+  case 'pose':look(t.value);updateViewTools();break;
+  case 'magnify':V.scale=+t.value;fixScale();updateViewTools();draw();break;
+  case 'count':change(d=>d.count=+t.value);break;
+  case 'improvePart':choose(+t.value);break;
+  case 'distribution':{
+   const type=t.value;change((d,p)=>{
+    p.t=type;
+    if(['normal','trunc'].includes(type)&&!p.sd)p.sd=W(p)>0?W(p)/Math.sqrt(12):.01;
+   });if(t.isConnected)t.value=current().t;break;
+  }
+ }
+}
+function applyPreset(k){
+ const r=rng((c.seed+manualSeed++)>>>0);
+ const vs=k==='rand'?a.ds.map(d=>d.sample(r())):preset(c,k);
+ change(d=>d.parts.forEach((p,i)=>p.v=vs[i]),false);
+ if(page!=='lab'||k==='worst'||k==='best'){clearView();go('lab')}
+}
+function snap(){basePlan={c:clone(c),s:result?clone(result.s):null};go('compare');toast('現在の条件を改善前として保存しました。')}
+function caseStart(i){
+ loadConfig(caseConfig(i),{index:i===3?2:1,which:i});basePlan={c:clone(c),s:null};
+}
+function toggleMember(set,i){if(set.has(i))set.delete(i);else set.add(i)}
+function action(id){
+ const [act,param]=id.split(':'),i=Number(param);
+ if(errors&&!['close','reset','help','diagnosis','guide','cancel'].includes(act))return toast(errors);
+ switch(act){
+ case 'page':go(param);break;
+ case 'reset':loadConfig(model(c.m),{index:c.m===2?0:1});toast('このモデルの初期条件に戻しました。');break;
+ case 'select':choose(i);break;
+ case 'jump':go('lab');break;
+ case 'eye':toggleMember(V.hidden,i);$('partlist').innerHTML=listParts();overlay();draw();break;
+ case 'play':animate(0,true);$('partlist').innerHTML=listParts();break;
+ case 'explode':animate(V.explode>.001?0:1);break;
+ case '3d':case '2d':V.two=act==='2d';V.spin=false;V.anim=null;V.explode=0;updateViewTools();draw();break;
+ case 'pan':case 'spin':case 'dims':case 'clip':case 'ghost':case 'home':case 'zin':case 'zout':
+  if(act==='home')look();
+  else if(act==='ghost')toggleMember(V.ghost,sel);
+  else if(act==='zin'||act==='zout')V.zoom=clamp(V.zoom*(act==='zin'?1.2:1/1.2),.28,7);
+  else if(act==='dims')V.dim=!V.dim;else V[act]=!V[act];
+  if(V.spin)V.view='free';updateViewTools();draw();break;
+ case 'set':applyPreset(param);break;
+ case 'shim':change((d,p)=>delta(p,p.n+.01*i));break;
+ case 'sigma':if(near(-current().lo,current().hi)&&current().hi>0)change((d,p)=>p.sd=p.hi/3);break;
+ case 'stats':case 'range':tab=act==='stats'?'stat':'range';go('analysis');break;
+ case 'run':case 'pair':run(act==='pair');break;
+ case 'cancel':cancel();refresh();break;
+ case 'setDist':editAt('dist');break;
+ case 'inspect':{
+  let idx=Number($('trial').value)-1;
+  if(!Number.isInteger(idx)||idx<0||idx>=result.s.n)return toast('存在する試行番号を指定してください。');
+  change(d=>d.parts.forEach((p,j)=>p.v=result.cols[j][idx]),false);clearView();go('lab');toast('仮想量産の '+nf(idx+1)+' 台目を表示しています。');break;
+ }
+ case 'snapshot':snap();break;
+ case 'restore':loadConfig(basePlan.c,{index:sel,which:task,keep:true,mode:'compare'});break;
+ case 'tight':case 'loose':change((d,p)=>{let x=(p.hi+p.lo)/2,y=W(p)*(act==='tight'?.4:.6);p.lo=x-y;p.hi=x+y});break;
+ case 'center':change((d,p)=>p.mu=(L(p)+U(p))/2);break;
+ case 'adjust':editAt('');break;
+ case 'cost':editAt('price');break;
+ case 'task':caseStart(i);break;
+ case 'stopcase':task=-1;header();break;
+ case 'hint':{
+  let q=cases[task];
+  modal('課題の確認',`<h3>${q.title}${pill(q.test(),'目標達成','挑戦中')}</h3><p class="note mt">${q.goal}。${task===4?'下限 0、対象4部品を保ち、1万台以上で評価します。':''}</p><div class="card mt">${q.hint}</div><details class="outlined mt"><summary>解説と改善例</summary><p class="detailsbody">${q.why}</p></details>`);break;
+ }
+ case 'help':help();break;
+ case 'guide':guide();break;
+ case 'lesson':$('modal').close();if(['stats','range'].includes(param))action(param);else go(param);break;
+ case 'close':$('modal').close();break;
+ case 'data':dataDialog();break;
+ case 'snapshotSave':saveLocal();break;
+ case 'openLocal':readLocal(i);break;
+ case 'removeLocal':removeLocal(i);break;
+ case 'json':exportJSON();break;
+ case 'import':$('file').click();break;
+ case 'csv':exportCSV();break;
+ case 'diagnosis':diagnose();break;
+ }
+}
+function modal(name,body){
+ $('dialogTitle').textContent=name;$('dialogBody').innerHTML=body;
+ if(!$('modal').open)$('modal').showModal();$('dialogBody').scrollTop=0;
+}
+function diagnose(){
+ modal('システム診断','<p class="note">演算結果を照合しています…</p>');
+ setTimeout(()=>{
+  let rows;
+  try{rows=diagnosis()}catch(e){modal('システム診断','診断中にエラーが発生しました。'+esc(e.message));return}
+  const n=rows.filter(x=>x.pass).length,format=x=>typeof x==='number'?(Number.isInteger(x)?x:fmt(x,9)):esc(x);
+  diagnosisResult=n===rows.length;
+  modal('システム診断',`<div class="spread wrap"><span class="small">アプリ V${VERSION}　計算エンジン ${ENGINE}</span>${pill(diagnosisResult,'全項目合格','要確認')}</div><div class="metrics mt mb">${metric('テスト数',rows.length)}${metric('合格',n,'green')}${metric('不合格',rows.length-n,n===rows.length?'':'bad')}</div>`+
+  table(['テスト項目','期待値','計算値','判定'],rows.map(r=>[r.n,format(r.e),format(r.x),r.pass?'<span class="green">合格</span>':'<span class="bad">不合格</span>']))+
+  '<p class="small mt">数値の基本許容差は 10⁻⁸ です。干渉率の照合は ±0.004、同一シードの平均は完全一致で判定します。</p>'+btn('diagnosis','再実行','reset','btn mt'));
+  if(!diagnosisResult)$('diag').classList.add('bad');
+ },45);
+}
+function init(){
+ document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]'),t=e.target.closest('[data-pick]');
+  if(el)action(el.dataset.act);else if(t)choose(+t.dataset.pick);
+ });
+ document.addEventListener('pointerdown',e=>{if(e.target.id==='slider')dragSlider=true});
+ for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,()=>dragSlider=false);
+ document.addEventListener('input',inputEvent);
+ document.addEventListener('change',changed);
+ document.addEventListener('focusin',e=>{if(e.target.hasAttribute('data-num'))e.target.select()});
+ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.hasAttribute('data-num'))e.target.blur()});
+ $('modal').addEventListener('click',e=>{if(e.target===$('modal')){let r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close()}});
+ gestures($('scene'));editor();refresh(true);
+ if(typeof ResizeObserver==='function')new ResizeObserver(draw).observe($('viewport'));else window.addEventListener('resize',draw);
+}
+init();
+
+</script>
+</body></html>
